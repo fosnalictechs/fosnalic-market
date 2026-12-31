@@ -30,8 +30,10 @@ header{background:var(--p);color:#fff;position:sticky;top:0;z-index:50}
 .filters select{padding:10px;border:1px solid var(--b);border-radius:10px;background:#fff}
 h2{margin:6px 0 14px;font-size:1.35rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}
-.card{background:#fff;border:1px solid var(--b);border-radius:14px;overflow:hidden;cursor:pointer}
+.card{background:#fff;border:1px solid var(--b);border-radius:14px;overflow:hidden;cursor:pointer;position:relative}
 .card img{width:100%;height:135px;object-fit:cover;display:block;background:#ddd}
+.photo-count{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.65);color:#fff;
+font-size:.68rem;font-weight:800;padding:3px 8px;border-radius:20px}
 .card-body{padding:11px}.price{color:var(--g);font-weight:900}
 .title{font-weight:650;font-size:.92rem;margin:3px 0;line-height:1.3}
 .meta{color:#718096;font-size:.78rem}
@@ -40,14 +42,26 @@ h2{margin:6px 0 14px;font-size:1.35rem}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;z-index:50}
 .bottom a{flex:1;text-align:center;padding:9px 2px;font-size:.68rem;font-weight:700;color:#64748B}
 .bottom i{display:block;font-size:1.15rem;margin-bottom:3px}.bottom .sell{color:var(--g)}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;align-items:center;justify-content:center;padding:14px}
-.modal-box{background:#fff;border-radius:16px;max-width:520px;width:100%;overflow:hidden;max-height:92vh;overflow-y:auto}
-.modal-box img{width:100%;height:260px;object-fit:cover}.modal-body{padding:18px}
-.btn{display:block;text-align:center;padding:13px;border-radius:11px;font-weight:900;margin-top:10px;color:#fff}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99;align-items:center;justify-content:center;padding:12px}
+.modal-box{background:#fff;border-radius:16px;max-width:560px;width:100%;overflow:hidden;max-height:94vh;overflow-y:auto}
+.gallery{position:relative;background:#111}
+.gallery img.main{width:100%;height:320px;object-fit:contain;display:block;background:#111}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;
+border:0;background:rgba(255,255,255,.92);font-size:1.2rem;font-weight:900;cursor:pointer}
+.arrow.prev{left:10px}.arrow.next{right:10px}
+.counter{position:absolute;bottom:10px;right:12px;background:rgba(0,0,0,.65);color:#fff;
+font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:20px}
+.thumbs{display:flex;gap:8px;padding:10px;overflow-x:auto;background:#fff}
+.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:9px;cursor:pointer;
+border:3px solid transparent;flex-shrink:0}
+.thumbs img.active{border-color:var(--s)}
+.modal-body{padding:6px 18px 18px}
+.btn{display:block;text-align:center;padding:13px;border-radius:11px;font-weight:900;margin-top:12px;color:#fff}
 .btn.wa{background:#25D366}
 .close{float:right;background:#EEF2F7;border:0;width:34px;height:34px;border-radius:50%;cursor:pointer}
 footer{text-align:center;color:#718096;padding:28px 16px;font-size:.85rem}
-@media(max-width:640px){.post-btn{display:none}.logo{font-size:1.05rem}.hero h1{font-size:1.45rem}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card img{height:115px}}
+@media(max-width:640px){.post-btn{display:none}.logo{font-size:1.05rem}.hero h1{font-size:1.45rem}
+.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card img{height:115px}.gallery img.main{height:260px}}
 </style>
 </head>
 <body>
@@ -103,7 +117,13 @@ footer{text-align:center;color:#718096;padding:28px 16px;font-size:.85rem}
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
   <div class="modal-box">
-    <img id="mImg" alt="">
+    <div class="gallery">
+      <img class="main" id="mImg" alt="">
+      <button class="arrow prev" id="prevBtn" onclick="movePhoto(-1)">‹</button>
+      <button class="arrow next" id="nextBtn" onclick="movePhoto(1)">›</button>
+      <span class="counter" id="counter"></span>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
     <div class="modal-body">
       <button class="close" onclick="closeModal()">✕</button>
       <div class="price" id="mPrice"></div>
@@ -122,20 +142,28 @@ footer{text-align:center;color:#718096;padding:28px 16px;font-size:.85rem}
 const SUPABASE_URL = "https://lqqbvzttjstchkjfajwj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_OD5wXFcYixFPoaQuRXcMoA_DIBcjRM7";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const FALLBACK = "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=70";
 
 let CATEGORIES = [["All","fa-border-all"]];
 let ADS = [];
 let activeCat = "All";
+let currentAd = null;
+let photoIndex = 0;
 
 const fmt = n => n == null ? "Price on request" : "UGX " + Number(n).toLocaleString();
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 const SAMPLE = [
- {title:"Samsung Galaxy A15 128GB",price:520000,cat:"Phones & Tablets",district:"Kampala",city:"Kampala",badge:"SAMPLE",img:"https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=600&q=70",desc:"Sample ad. Real approved ads will replace samples."},
- {title:"Toyota Wish 2012 Automatic",price:24500000,cat:"Vehicles",district:"Jinja",city:"Jinja",badge:"SAMPLE",img:"https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=600&q=70",desc:"Sample ad. Real approved ads will replace samples."},
- {title:"2 Bedroom House for Rent",price:600000,cat:"Property for Rent",district:"Jinja",city:"Bugembe",badge:"SAMPLE",img:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=600&q=70",desc:"Sample ad. Real approved ads will replace samples."},
- {title:"HP Laptop Core i5 8GB RAM",price:950000,cat:"Computers",district:"Kampala",city:"Kampala",badge:"SAMPLE",img:"https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=600&q=70",desc:"Sample ad. Real approved ads will replace samples."}
+ {title:"Samsung Galaxy A15 128GB",price:520000,cat:"Phones & Tablets",district:"Kampala",city:"Kampala",badge:"SAMPLE",desc:"Sample ad. Real approved ads will replace samples.",
+  images:["https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=800&q=70",
+          "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=70"]},
+ {title:"Toyota Wish 2012 Automatic",price:24500000,cat:"Vehicles",district:"Jinja",city:"Jinja",badge:"SAMPLE",desc:"Sample ad. Real approved ads will replace samples.",
+  images:["https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=800&q=70"]},
+ {title:"2 Bedroom House for Rent",price:600000,cat:"Property for Rent",district:"Jinja",city:"Bugembe",badge:"SAMPLE",desc:"Sample ad. Real approved ads will replace samples.",
+  images:["https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=70"]},
+ {title:"HP Laptop Core i5 8GB RAM",price:950000,cat:"Computers",district:"Kampala",city:"Kampala",badge:"SAMPLE",desc:"Sample ad. Real approved ads will replace samples.",
+  images:["https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=70"]}
 ];
 
 async function loadData(){
@@ -161,8 +189,10 @@ async function loadData(){
   }
 
   ADS = data.map(a => {
-    const imgs = (a.listing_images || [])
-      .sort((x,y) => x.sort_order - y.sort_order);
+    const images = (a.listing_images || [])
+      .sort((x,y) => x.sort_order - y.sort_order)
+      .map(im => client.storage.from("listing-images")
+        .getPublicUrl(im.storage_path).data.publicUrl);
     return {
       title: a.title,
       price: a.price,
@@ -171,10 +201,7 @@ async function loadData(){
       district: a.district || "",
       city: a.city || a.district || "",
       badge: a.boost_type !== "none" ? a.boost_type.toUpperCase() : "",
-      img: imgs.length
-        ? client.storage.from("listing-images")
-            .getPublicUrl(imgs[0].storage_path).data.publicUrl
-        : "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=70"
+      images: images.length ? images : [FALLBACK]
     };
   });
   render();
@@ -211,7 +238,9 @@ function render(){
 
   gridEl.innerHTML = list.length ? list.map(a => `
     <article class="card" data-i="${ADS.indexOf(a)}">
-      <img src="${esc(a.img)}" alt="${esc(a.title)}" loading="lazy">
+      <img src="${esc(a.images[0])}" alt="${esc(a.title)}" loading="lazy">
+      ${a.images.length > 1
+        ? `<span class="photo-count"><i class="fas fa-camera"></i> ${a.images.length}</span>` : ""}
       <div class="card-body">
         ${a.badge ? `<span class="badge">${esc(a.badge)}</span>` : ""}
         <div class="price">${fmt(a.price)}</div>
@@ -227,17 +256,40 @@ function render(){
     el.onclick = () => openAd(Number(el.dataset.i)));
 }
 
+function showPhoto(){
+  const images = currentAd.images;
+  photoIndex = (photoIndex + images.length) % images.length;
+  document.getElementById("mImg").src = images[photoIndex];
+  document.getElementById("counter").textContent =
+    (photoIndex + 1) + " / " + images.length;
+  document.getElementById("prevBtn").style.display =
+    images.length > 1 ? "block" : "none";
+  document.getElementById("nextBtn").style.display =
+    images.length > 1 ? "block" : "none";
+  document.getElementById("thumbs").innerHTML = images.map((src,i) =>
+    `<img src="${esc(src)}" class="${i===photoIndex?'active':''}" data-photo="${i}" alt="">`
+  ).join("");
+  document.querySelectorAll("#thumbs img").forEach(el =>
+    el.onclick = () => { photoIndex = Number(el.dataset.photo); showPhoto(); });
+}
+
+function movePhoto(step){
+  photoIndex += step;
+  showPhoto();
+}
+
 function openAd(i){
-  const a = ADS[i];
-  document.getElementById("mImg").src = a.img;
-  document.getElementById("mPrice").textContent = fmt(a.price);
-  document.getElementById("mTitle").textContent = a.title;
+  currentAd = ADS[i];
+  photoIndex = 0;
+  document.getElementById("mPrice").textContent = fmt(currentAd.price);
+  document.getElementById("mTitle").textContent = currentAd.title;
   document.getElementById("mMeta").textContent =
-    a.cat + " • " + a.city + ", " + a.district;
-  document.getElementById("mDesc").textContent = a.desc || "";
+    currentAd.cat + " • " + currentAd.city + ", " + currentAd.district;
+  document.getElementById("mDesc").textContent = currentAd.desc || "";
   document.getElementById("mWa").href =
     "https://wa.me/256740495806?text=" +
-    encodeURIComponent("Hello, is this still available? " + a.title);
+    encodeURIComponent("Hello, is this still available? " + currentAd.title);
+  showPhoto();
   document.getElementById("modal").style.display = "flex";
 }
 
