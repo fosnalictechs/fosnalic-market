@@ -82,6 +82,15 @@ hr{border:0;border-top:1px solid var(--b);margin:18px 0}
     <button type="button" class="btn primary" id="authBtn">Log In</button>
   </section>
 
+  <section class="card" id="verifyCard" style="display:none">
+    <h2>Confirm Your Email</h2>
+    <p class="small" id="verifyHint">Enter the verification code sent to your email (or click the link in your inbox/spam), then log in.</p>
+    <label>Verification Code</label>
+    <input id="otpCode" inputmode="numeric" maxlength="8" placeholder="123456">
+    <button type="button" class="btn primary" id="verifyOtpBtn">Verify Code</button>
+    <button type="button" class="btn grey" id="resendBtn">Resend Email</button>
+  </section>
+
   <section class="card" id="profileCard" style="display:none">
     <h2>My Profile</h2>
     <p class="small" id="userEmail"></p>
@@ -138,12 +147,19 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = n => n == null ? "Contact for price" : "UGX " + Number(n).toLocaleString();
 
-let mode = "login", user = null, logoUrl = "";
+let mode = "login", user = null, logoUrl = "", pendingEmail = "";
 
 function show(text, type="err"){
   $("msg").textContent = text;
   $("msg").className = "msg " + type;
   window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function openVerify(email){
+  pendingEmail = (email || $("email").value || "").trim().toLowerCase();
+  if (!pendingEmail) return;
+  $("verifyHint").textContent = `Enter the code sent to ${pendingEmail} (or click the confirmation link in your inbox/spam), then log in.`;
+  $("verifyCard").style.display = "block";
 }
 
 function setMode(next){
@@ -176,26 +192,93 @@ $("authBtn").onclick = async () => {
       if (!phone) throw new Error("Enter your phone number.");
       const { data, error } = await client.auth.signUp({
         email, password,
-        options: { data: {
-          full_name: name,
-          business_name: $("businessName").value.trim(),
-          phone,
-          whatsapp: $("whatsapp").value.trim() || phone
-        }}
+        options: {
+          emailRedirectTo: `${location.origin}/account.html`,
+          data: {
+            full_name: name,
+            business_name: $("businessName").value.trim(),
+            phone,
+            whatsapp: $("whatsapp").value.trim() || phone
+          }
+        }
       });
       if (error) throw error;
-      if (data.session) { show("✅ Account created.", "ok"); await init(); }
-      else { show("✅ Account created. Check email, confirm, then log in.", "ok"); setMode("login"); }
+      if (data.session) {
+        $("verifyCard").style.display = "none";
+        show("✅ Account created.", "ok");
+        await init();
+      } else {
+        openVerify(email);
+        show("✅ Account created. Confirm using the link or code sent to your email.", "ok");
+        setMode("login");
+      }
     } else {
       const { error } = await client.auth.signInWithPassword({ email, password });
       if (error) throw error;
+      $("verifyCard").style.display = "none";
       show("✅ Logged in.", "ok");
       await init();
     }
-  } catch (e) { show(e.message || "Something failed. Try again."); }
-  finally {
+  } catch (e) {
+    const msg = e.message || "Something failed. Try again.";
+    if (/email not confirmed/i.test(msg)) {
+      openVerify(email);
+      show("Email not confirmed yet. Enter the code below, click your email link, or resend.");
+    } else {
+      show(msg);
+    }
+  } finally {
     $("authBtn").disabled = false;
     $("authBtn").textContent = mode === "signup" ? "Create Account" : "Log In";
+  }
+};
+
+$("verifyOtpBtn").onclick = async () => {
+  const token = $("otpCode").value.trim();
+  const targetEmail = pendingEmail || $("email").value.trim().toLowerCase();
+  if (!targetEmail || !token) return show("Enter your verification code.");
+  $("verifyOtpBtn").disabled = true;
+  $("verifyOtpBtn").textContent = "Verifying...";
+  try {
+    let res = await client.auth.verifyOtp({ email: targetEmail, token, type: "signup" });
+    if (res.error) {
+      res = await client.auth.verifyOtp({ email: targetEmail, token, type: "email" });
+    }
+    if (res.error) throw res.error;
+    $("verifyCard").style.display = "none";
+    if (res.data?.session) {
+      show("✅ Email verified and logged in.", "ok");
+      await init();
+    } else {
+      show("✅ Email verified. You can log in now.", "ok");
+      setMode("login");
+    }
+  } catch (e) {
+    show(e.message || "Verification code failed.");
+  } finally {
+    $("verifyOtpBtn").disabled = false;
+    $("verifyOtpBtn").textContent = "Verify Code";
+  }
+};
+
+$("resendBtn").onclick = async () => {
+  const targetEmail = pendingEmail || $("email").value.trim().toLowerCase();
+  if (!targetEmail) return show("Enter your email first.");
+  $("resendBtn").disabled = true;
+  $("resendBtn").textContent = "Sending...";
+  try {
+    const { error } = await client.auth.resend({
+      type: "signup",
+      email: targetEmail,
+      options: { emailRedirectTo: `${location.origin}/account.html` }
+    });
+    if (error) throw error;
+    show("✅ Verification email resent. Check Inbox and Spam.", "ok");
+  } catch (e) {
+    show(e.message || "Could not resend email.");
+  } finally {
+    $("resendBtn").disabled = false;
+    $("resendBtn").textContent = "Resend Email";
   }
 };
 
@@ -203,6 +286,7 @@ async function init(){
   const { data } = await client.auth.getSession();
   user = data.session?.user || null;
   $("authCard").style.display = user ? "none" : "block";
+  if (user) $("verifyCard").style.display = "none";
   $("profileCard").style.display = user ? "block" : "none";
   $("adsCard").style.display = user ? "block" : "none";
   if (!user) return;
