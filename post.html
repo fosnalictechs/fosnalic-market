@@ -9,192 +9,189 @@
 <style>
 :root{--p:#2A4B7C;--s:#FF6B35;--g:#00A651;--bg:#F4F6F9;--b:#E2E8F0}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
-body{background:var(--bg);color:#1F2937;padding-bottom:40px}
+body{background:var(--bg);color:#1F2937;padding-bottom:90px}
 header{background:var(--p);color:#fff;padding:14px 16px}
-header a{color:#fff;text-decoration:none;font-weight:900}
-header span{color:var(--s)}
+header a{color:#fff;text-decoration:none;font-weight:900}header span{color:var(--s)}
 .wrap{max-width:720px;margin:auto;padding:16px}
-.card{background:#fff;border:1px solid var(--b);border-radius:16px;padding:20px;margin-bottom:16px}
-h1{font-size:1.45rem;margin-bottom:6px}h2{font-size:1.1rem;margin-bottom:12px}
-p.sub{color:#718096;margin-bottom:16px;font-size:.92rem}
-label{display:block;font-weight:700;font-size:.88rem;margin:14px 0 6px}
+.card{background:#fff;border:1px solid var(--b);border-radius:16px;padding:20px}
+h1{font-size:1.4rem;margin-bottom:6px}
+.small{color:#718096;font-size:.88rem;line-height:1.5}
+label{display:block;font-weight:700;font-size:.9rem;margin:16px 0 6px}
 input,select,textarea{width:100%;padding:12px;border:1px solid var(--b);border-radius:10px;font-size:1rem;background:#fff}
-textarea{min-height:110px;resize:vertical}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.btn{width:100%;padding:14px;border:0;border-radius:11px;font-weight:900;font-size:1rem;cursor:pointer;margin-top:16px}
-.btn.primary{background:var(--g);color:#fff}
-.btn.blue{background:var(--p);color:#fff}
-.btn.ghost{background:#fff;color:var(--p);border:1px solid var(--p)}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.msg{display:none;padding:12px;border-radius:10px;margin-bottom:14px;font-size:.92rem}
+textarea{min-height:120px;resize:vertical}
+.check{display:flex;gap:10px;align-items:center;font-weight:700;margin-top:14px}
+.check input{width:auto}
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:11px;font-weight:900;cursor:pointer;margin-top:20px;text-align:center;text-decoration:none;background:var(--g);color:#fff;font-size:1rem}
+.btn:disabled{opacity:.55}
+.msg{display:none;padding:12px;border-radius:10px;margin-bottom:14px;line-height:1.45}
 .msg.err{display:block;background:#FEE2E2;color:#991B1B}
 .msg.ok{display:block;background:#DCFCE7;color:#166534}
-#previews{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-#previews img{width:92px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--b)}
-.userbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.small{font-size:.82rem;color:#718096}
-@media(max-width:560px){.row{grid-template-columns:1fr}}
+.previews{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.previews img{width:92px;height:92px;object-fit:cover;border-radius:10px}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--b);display:flex;z-index:50}
+.bottom-nav a{flex:1;text-align:center;padding:9px 2px;color:#475569;text-decoration:none;font-size:.72rem;font-weight:700}
+.bottom-nav i{display:block;font-size:1.15rem;margin-bottom:2px}
+.bottom-nav a.active{color:var(--s)}
+.powered{position:fixed;right:10px;bottom:74px;background:#12263F;color:#fff;font-size:.68rem;font-weight:800;padding:7px 10px;border-radius:20px;z-index:49;opacity:.92}
+.powered span{color:var(--s)}
 </style>
 </head>
 <body>
 <header><a href="index.html">← FOSNALIC <span>MARKET</span></a></header>
 
 <div class="wrap">
-<h1>Post Your Ad</h1>
-<p class="sub">Free to post. Your ad goes live after admin approval.</p>
-<div class="msg" id="msg"></div>
+  <div class="msg" id="msg"></div>
+  <section class="card">
+    <h1>Post New Ad</h1>
+    <p class="small">Free ad, admin approves before it appears. Maximum 5 active ads per account.</p>
 
-<section class="card" id="authCard">
-  <h2>1. Login or Create Account</h2>
-  <label>Full name (new account only)</label>
-  <input id="name" autocomplete="name" placeholder="Your name">
-  <label>Email</label>
-  <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
-  <label>Password</label>
-  <input id="password" type="password" autocomplete="current-password" placeholder="Password">
-  <button class="btn blue" id="loginBtn">Log In</button>
-  <button class="btn ghost" id="signupBtn">Create Account</button>
-</section>
+    <label>Photos (maximum 6, first photo is main)</label>
+    <input id="photos" type="file" accept="image/*" multiple>
+    <div class="previews" id="previews"></div>
 
-<section class="card" id="postCard" style="display:none">
-  <div class="userbar">
-    <div><b id="who"></b><div class="small" id="whoEmail"></div></div>
-    <button class="btn ghost" id="logoutBtn" style="width:auto;margin:0;padding:9px 16px">Sign Out</button>
-  </div>
+    <label>Title *</label>
+    <input id="title" maxlength="100" placeholder="Example: Samsung Galaxy A15, 128GB">
 
-  <h2 style="margin-top:22px">2. Your Contact</h2>
-  <div class="row">
-    <div><label>Phone number</label><input id="phone" placeholder="07XXXXXXXX"></div>
-    <div><label>WhatsApp number</label><input id="whatsapp" placeholder="07XXXXXXXX"></div>
-  </div>
+    <label>Category *</label>
+    <select id="category"><option value="">Loading categories...</option></select>
 
-  <h2 style="margin-top:22px">3. Ad Details</h2>
-  <label>Category</label>
-  <select id="category"><option value="">Loading categories...</option></select>
-  <div id="dynamicFields"></div>
+    <label>Price (UGX)</label>
+    <input id="price" type="number" min="0" placeholder="Example: 450000">
+    <label class="check">
+      <input type="checkbox" id="contactForPrice">
+      Contact for price (hide price)
+    </label>
+    <label class="check">
+      <input type="checkbox" id="negotiable">
+      Price is negotiable
+    </label>
 
-  <label>Title</label>
-  <input id="title" maxlength="120" placeholder="e.g. Samsung Galaxy A15 128GB">
-  <label>Description</label>
-  <textarea id="description" placeholder="Condition, features, reason for selling..."></textarea>
+    <label>Condition</label>
+    <select id="condition">
+      <option value="used">Used</option>
+      <option value="new">New</option>
+      <option value="refurbished">Refurbished</option>
+      <option value="not_applicable">Not applicable / service</option>
+    </select>
 
-  <div class="row">
-    <div><label>Price (UGX)</label><input id="price" type="number" min="0" placeholder="e.g. 520000"></div>
-    <div><label>Condition</label>
-      <select id="condition">
-        <option value="">Select</option><option value="new">New</option>
-        <option value="used">Used</option><option value="refurbished">Refurbished</option>
-      </select>
-    </div>
-  </div>
-  <label style="font-weight:500"><input type="checkbox" id="negotiable" checked style="width:auto"> Price is negotiable</label>
+    <label>Brand / Make (optional)</label>
+    <input id="brand" placeholder="Example: Samsung, Toyota, Hisense">
+    <label>Model (optional)</label>
+    <input id="model" placeholder="Example: Galaxy A15">
 
-  <div class="row">
-    <div><label>District</label>
-      <select id="district">
-        <option>Kampala</option><option>Jinja</option><option>Wakiso</option>
-        <option>Mbarara</option><option>Gulu</option><option>Mbale</option><option>Other</option>
-      </select>
-    </div>
-    <div><label>Town / Area</label><input id="city" placeholder="e.g. Bugembe"></div>
-  </div>
+    <label>District *</label>
+    <input id="district" list="districtList" placeholder="Type district, example: Wakiso">
+    <datalist id="districtList">
+      <option value="Kampala"><option value="Wakiso"><option value="Mukono">
+      <option value="Jinja"><option value="Mbarara"><option value="Gulu">
+      <option value="Lira"><option value="Mbale"><option value="Arua">
+      <option value="Fort Portal"><option value="Masaka"><option value="Hoima">
+      <option value="Soroti"><option value="Kabale"><option value="Kasese">
+      <option value="Mityana"><option value="Mpigi"><option value="Luwero">
+      <option value="Iganga"><option value="Tororo"><option value="Busia">
+      <option value="Kayunga"><option value="Rakai"><option value="Mubende">
+      <option value="Kiryandongo"><option value="Nebbi"><option value="Yumbe">
+      <option value="Kitgum"><option value="Pader"><option value="Apac">
+      <option value="Dokolo"><option value="Kumi"><option value="Pallisa">
+      <option value="Budaka"><option value="Sironko"><option value="Kapchorwa">
+      <option value="Rukungiri"><option value="Ntungamo"><option value="Bushenyi">
+      <option value="Ibanda"><option value="Kamuli"><option value="Bugiri">
+      <option value="Mayuge"><option value="Namutumba"><option value="Kaliro">
+      <option value="Buyende"><option value="Luuka"><option value="Bukedea">
+      <option value="Ngora"><option value="Serere"><option value="Katakwi">
+      <option value="Amuria"><option value="Kaberamaido"><option value="Kole">
+      <option value="Oyam"><option value="Amolatar"><option value="Alebtong">
+      <option value="Otuke"><option value="Agago"><option value="Lamwo">
+      <option value="Amuru"><option value="Nwoya"><option value="Omoro">
+      <option value="Moyo"><option value="Adjumani"><option value="Obongi">
+      <option value="Maracha"><option value="Koboko"><option value="Zombo">
+      <option value="Pakwach"><option value="Buliisa"><option value="Masindi">
+      <option value="Kagadi"><option value="Kakumiro"><option value="Kibaale">
+      <option value="Kyegegwa"><option value="Kyenjojo"><option value="Kamwenge">
+      <option value="Kitagwenda"><option value="Bundibugyo"><option value="Ntoroko">
+      <option value="Bunyangabu"><option value="Rubirizi"><option value="Mitooma">
+      <option value="Sheema"><option value="Buhweju"><option value="Isingiro">
+      <option value="Kiruhura"><option value="Kazo"><option value="Lyantonde">
+      <option value="Sembabule"><option value="Kalungu"><option value="Bukomansimbi">
+      <option value="Kyotera"><option value="Kalangala"><option value="Gomba">
+      <option value="Butambala"><option value="Nakaseke"><option value="Nakasongola">
+      <option value="Kyankwanzi"><option value="Kiboga"><option value="Kassanda">
+      <option value="Buikwe"><option value="Buvuma"><option value="Namisindwa">
+      <option value="Manafwa"><option value="Bududa"><option value="Bulambuli">
+      <option value="Kween"><option value="Bukwo"><option value="Butaleja">
+      <option value="Kibuku"><option value="Butebo"><option value="Namayingo">
+      <option value="Rubanda"><option value="Rukiga"><option value="Kisoro">
+      <option value="Kanungu"><option value="Kiryandongo">
+    </datalist>
 
-  <label>Photos (up to 6)</label>
-  <input id="photos" type="file" accept="image/*" multiple>
-  <div id="previews"></div>
-  <p class="small">Photos are compressed automatically to save data.</p>
+    <label>Town / Area *</label>
+    <input id="city" placeholder="Example: Bunamwaya">
 
-  <button class="btn primary" id="submitBtn">Submit Ad for Approval</button>
-</section>
+    <label>Delivery</label>
+    <select id="deliveryOption">
+      <option value="pickup">Pickup only</option>
+      <option value="delivery">Delivery available</option>
+      <option value="both">Pickup or delivery</option>
+      <option value="online">Online / digital</option>
+    </select>
+
+    <label>Delivery Fee (UGX, optional)</label>
+    <input id="deliveryFee" type="number" min="0" placeholder="Example: 5000">
+
+    <label>Description *</label>
+    <textarea id="description"
+      placeholder="Explain condition, features, faults if any, warranty, delivery areas..."></textarea>
+
+    <button type="button" class="btn" id="submitBtn">Submit Ad for Approval</button>
+  </section>
 </div>
+
+<div class="powered">Powered by <span>Fosnalic AI</span></div>
+<nav class="bottom-nav">
+  <a href="index.html"><i class="fa-solid fa-house"></i>Home</a>
+  <a href="index.html#search"><i class="fa-solid fa-magnifying-glass"></i>Search</a>
+  <a href="post.html" class="active"><i class="fa-solid fa-circle-plus"></i>Sell</a>
+  <a href="chat.html"><i class="fa-solid fa-comments"></i>Chats</a>
+  <a href="account.html"><i class="fa-solid fa-user"></i>Account</a>
+</nav>
 
 <script>
 const SUPABASE_URL = "https://lqqbvzttjstchkjfajwj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_OD5wXFcYixFPoaQuRXcMoA_DIBcjRM7";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let user = null;
-let fields = [];
-
 const $ = id => document.getElementById(id);
-function show(text, ok=false){
-  msg.textContent = text;
-  msg.className = "msg " + (ok ? "ok" : "err");
+let user = null;
+
+function show(text, type="err"){
+  $("msg").textContent = text;
+  $("msg").className = "msg " + type;
   window.scrollTo({top:0, behavior:"smooth"});
 }
 
-async function refreshUser(){
+async function init(){
   const { data } = await client.auth.getSession();
   user = data.session?.user || null;
-  authCard.style.display = user ? "none" : "block";
-  postCard.style.display = user ? "block" : "none";
-  if (!user) return;
-  who.textContent = "👋 " + (user.user_metadata?.full_name || "Seller");
-  whoEmail.textContent = user.email;
-  const { data: profile } = await client.from("profiles")
-    .select("phone,whatsapp,district,city").eq("id", user.id).single();
-  if (profile){
-    phone.value = profile.phone || "";
-    whatsapp.value = profile.whatsapp || "";
-    if (profile.district) district.value = profile.district;
-    city.value = profile.city || "";
+  if (!user){
+    show("Log in first before posting an ad.");
+    $("submitBtn").textContent = "Log In to Post";
+    $("submitBtn").onclick = () => location.href = "account.html";
   }
-  loadCategories();
+  const { data: cats, error } = await client.from("categories")
+    .select("id,name").order("name");
+  if (error) return show(error.message);
+  $("category").innerHTML = `<option value="">Choose category</option>` +
+    cats.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
 }
 
-loginBtn.onclick = async () => {
-  const { error } = await client.auth.signInWithPassword({
-    email: email.value.trim(), password: password.value });
-  if (error) return show(error.message);
-  show("Logged in. Now post your ad.", true); refreshUser();
+$("contactForPrice").onchange = () => {
+  $("price").disabled = $("contactForPrice").checked;
+  if ($("contactForPrice").checked) $("price").value = "";
 };
 
-signupBtn.onclick = async () => {
-  if (!name.value.trim()) return show("Enter your full name.");
-  const { data, error } = await client.auth.signUp({
-    email: email.value.trim(), password: password.value,
-    options: { data: { full_name: name.value.trim() } } });
-  if (error) return show(error.message);
-  if (!data.session) return show("Account created. Check your email to verify, then log in.", true);
-  show("Account created. Now post your ad.", true); refreshUser();
-};
-
-logoutBtn.onclick = async () => { await client.auth.signOut(); refreshUser(); };
-
-async function loadCategories(){
-  const { data, error } = await client.from("categories")
-    .select("id,name").eq("is_active", true)
-    .is("parent_id", null).order("sort_order");
-  if (error) return show(error.message);
-  category.innerHTML = '<option value="">Select category</option>' +
-    data.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
-}
-
-category.onchange = async () => {
-  dynamicFields.innerHTML = ""; fields = [];
-  if (!category.value) return;
-  const { data } = await client.from("category_fields")
-    .select("*").eq("category_id", category.value).order("sort_order");
-  fields = data || [];
-  dynamicFields.innerHTML = fields.map(f => {
-    const req = f.required ? " *" : "";
-    if (f.field_type === "select")
-      return `<label>${f.label}${req}</label>
-        <select data-key="${f.key}">
-          <option value="">Select</option>
-          ${(f.options||[]).map(o=>`<option>${o}</option>`).join("")}
-        </select>`;
-    if (f.field_type === "boolean")
-      return `<label>${f.label}${req}</label>
-        <select data-key="${f.key}">
-          <option value="">Select</option><option value="true">Yes</option>
-          <option value="false">No</option></select>`;
-    return `<label>${f.label}${req}</label>
-      <input data-key="${f.key}" type="${f.field_type==="number"?"number":"text"}">`;
-  }).join("");
-};
-
-photos.onchange = () => {
-  previews.innerHTML = [...photos.files].slice(0,6).map(f =>
+$("photos").onchange = () => {
+  const files = [...$("photos").files];
+  if (files.length > 6) show("Maximum 6 photos. Only first 6 will be used.");
+  $("previews").innerHTML = files.slice(0,6).map(f =>
     `<img src="${URL.createObjectURL(f)}" alt="">`).join("");
 };
 
@@ -202,87 +199,98 @@ function compress(file){
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
-      const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+      const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(img.width * scale);
       canvas.height = Math.round(img.height * scale);
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob(b => b ? resolve(b) : reject(new Error("Photo compression failed")),
-        "image/webp", 0.78);
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Photo failed")),
+        "image/jpeg", 0.82);
     };
-    img.onerror = reject;
+    img.onerror = () => reject(new Error("One photo could not be read."));
     img.src = URL.createObjectURL(file);
   });
 }
 
-submitBtn.onclick = async () => {
+$("submitBtn").onclick = async () => {
+  if (!user) return location.href = "account.html";
+
+  const title = $("title").value.trim();
+  const categoryId = $("category").value;
+  const contact = $("contactForPrice").checked;
+  const price = contact ? null : Number($("price").value);
+  const district = $("district").value.trim();
+  const city = $("city").value.trim();
+  const description = $("description").value.trim();
+  const files = [...$("photos").files].slice(0,6);
+
+  if (title.length < 5) return show("Title is too short.");
+  if (!categoryId) return show("Choose a category.");
+  if (!contact && (!price || price <= 0))
+    return show("Enter price, or tick Contact for price.");
+  if (!district) return show("Enter your district.");
+  if (!city) return show("Enter town or area.");
+  if (description.length < 20)
+    return show("Description is too short. Explain the item properly.");
+  if (!files.length) return show("Add at least one photo.");
+
+  $("submitBtn").disabled = true;
+  $("submitBtn").textContent = "Submitting...";
+  let listingId = null;
+
   try {
-    if (!user) return show("Log in first.");
-    if (!category.value) return show("Select a category.");
-    if (title.value.trim().length < 3) return show("Enter a proper title.");
-    if (!phone.value.trim() && !whatsapp.value.trim())
-      return show("Enter phone or WhatsApp number so buyers can reach you.");
-
-    const attributes = {};
-    for (const f of fields){
-      const el = dynamicFields.querySelector(`[data-key="${f.key}"]`);
-      const v = el?.value.trim();
-      if (f.required && !v) return show("Fill required field: " + f.label);
-      if (v) attributes[f.key] =
-        f.field_type === "number" ? Number(v) :
-        f.field_type === "boolean" ? v === "true" : v;
-    }
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Submitting...";
-
-    const { error: profileError } = await client.from("profiles")
-      .update({ phone: phone.value.trim(), whatsapp: whatsapp.value.trim(),
-                district: district.value, city: city.value.trim() })
-      .eq("id", user.id);
-    if (profileError) throw profileError;
-
     const { data: listing, error } = await client.from("listings")
       .insert({
         seller_id: user.id,
-        category_id: Number(category.value),
-        title: title.value.trim(),
-        description: description.value.trim(),
-        price: price.value ? Number(price.value) : null,
-        negotiable: negotiable.checked,
-        condition: condition.value || null,
-        district: district.value,
-        city: city.value.trim(),
-        attributes
+        category_id: categoryId,
+        title,
+        description,
+        price,
+        contact_for_price: contact,
+        condition: $("condition").value,
+        district,
+        city,
+        delivery_option: $("deliveryOption").value,
+        delivery_fee: $("deliveryFee").value
+          ? Number($("deliveryFee").value) : null,
+        attributes: {
+          brand: $("brand").value.trim() || null,
+          model: $("model").value.trim() || null,
+          negotiable: $("negotiable").checked
+        },
+        status: "pending",
+        expires_at: new Date(Date.now() + 30*24*60*60*1000).toISOString()
       })
       .select("id").single();
     if (error) throw error;
+    listingId = listing.id;
 
-    const files = [...photos.files].slice(0,6);
     for (let i = 0; i < files.length; i++){
+      $("submitBtn").textContent = `Uploading photo ${i+1}/${files.length}...`;
       const blob = await compress(files[i]);
-      const path = `${user.id}/${listing.id}/${Date.now()}-${i}.webp`;
-      const { error: upError } = await client.storage
-        .from("listing-images").upload(path, blob, { contentType:"image/webp" });
-      if (upError) throw upError;
-      const { error: imgError } = await client.from("listing_images")
-        .insert({ listing_id: listing.id, storage_path: path, sort_order: i });
-      if (imgError) throw imgError;
+      const path = `${user.id}/${listingId}/${i}-${Date.now()}.jpg`;
+      const { error: upErr } = await client.storage
+        .from("listing-images")
+        .upload(path, blob, { contentType:"image/jpeg" });
+      if (upErr) throw upErr;
+      const { error: imgErr } = await client.from("listing_images")
+        .insert({ listing_id: listingId, storage_path: path, sort_order: i });
+      if (imgErr) throw imgErr;
     }
 
-    show("✅ Ad submitted! It is pending admin approval. Once approved, it will appear on the homepage.", true);
-    title.value = ""; description.value = ""; price.value = "";
-    photos.value = ""; previews.innerHTML = "";
+    show("✅ Ad submitted. Admin will approve it, then it appears on homepage.", "ok");
+    $("submitBtn").textContent = "Submitted ✓";
+    setTimeout(() => location.href = "account.html", 1500);
   } catch (e) {
-    show(e.message || "Something failed. Try again.");
-  } finally {
-    submitBtn.disabled = false;
-    submitBtn.textContent = "Submit Ad for Approval";
+    if (listingId)
+      await client.from("listings").delete().eq("id", listingId);
+    show(e.message || "Ad could not be submitted.");
+    $("submitBtn").disabled = false;
+    $("submitBtn").textContent = "Submit Ad for Approval";
   }
 };
 
-client.auth.onAuthStateChange(() => refreshUser());
-refreshUser();
+init();
 </script>
 </body>
 </html>
