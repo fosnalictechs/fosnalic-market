@@ -10,207 +10,208 @@
 :root{--p:#2A4B7C;--s:#FF6B35;--g:#00A651;--r:#DC2626;--bg:#F4F6F9;--b:#E2E8F0}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
 body{background:var(--bg);color:#1F2937;padding-bottom:40px}
-header{background:var(--p);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+header{background:#12263F;color:#fff;padding:14px 16px}
 header a{color:#fff;text-decoration:none;font-weight:900}header span{color:var(--s)}
-.wrap{max-width:900px;margin:auto;padding:16px}
-.card{background:#fff;border:1px solid var(--b);border-radius:16px;padding:18px;margin-bottom:14px}
-h1{font-size:1.4rem;margin-bottom:6px}.sub{color:#718096;margin-bottom:16px;font-size:.92rem}
-label{display:block;font-weight:700;font-size:.88rem;margin:12px 0 6px}
-input{width:100%;padding:12px;border:1px solid var(--b);border-radius:10px;font-size:1rem}
-.btn{padding:12px 18px;border:0;border-radius:10px;font-weight:900;cursor:pointer;color:#fff}
-.btn.blue{background:var(--p);width:100%;margin-top:14px}
-.btn.approve{background:var(--g);flex:1}
-.btn.reject{background:var(--r);flex:1}
-.btn.ghost{background:#EEF2F7;color:#1F2937}
+.wrap{max-width:860px;margin:auto;padding:16px}
+h1{font-size:1.4rem;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--b);border-radius:14px;padding:16px;text-align:center}
+.stat b{font-size:1.6rem;display:block;color:var(--p)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{padding:11px 16px;border:1px solid var(--b);background:#fff;border-radius:11px;font-weight:900;cursor:pointer}
+.tabs button.active{background:var(--p);color:#fff}
 .msg{display:none;padding:12px;border-radius:10px;margin-bottom:14px}
 .msg.err{display:block;background:#FEE2E2;color:#991B1B}
 .msg.ok{display:block;background:#DCFCE7;color:#166534}
-.ad{display:flex;gap:14px}
-.ad img{width:130px;height:130px;object-fit:cover;border-radius:12px;background:#ddd;flex-shrink:0}
-.price{color:var(--g);font-weight:900;font-size:1.1rem}
-.meta{color:#718096;font-size:.85rem;margin:4px 0}
-.actions{display:flex;gap:10px;margin-top:14px}
-.badge{display:inline-block;background:#FFF7ED;color:var(--s);font-size:.68rem;font-weight:900;padding:3px 9px;border-radius:20px}
-.empty{text-align:center;padding:45px;color:#718096}
-.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-.tab{padding:9px 16px;border-radius:30px;border:1px solid var(--b);background:#fff;font-weight:800;cursor:pointer}
-.tab.active{background:var(--p);color:#fff}
-@media(max-width:560px){.ad{flex-direction:column}.ad img{width:100%;height:200px}}
+.ad{background:#fff;border:1px solid var(--b);border-radius:16px;padding:16px;margin-bottom:14px}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.photos img{width:96px;height:96px;object-fit:cover;border-radius:10px}
+.price{color:var(--g);font-weight:900}
+.meta{color:#718096;font-size:.85rem;line-height:1.5}
+.reason{background:#FEE2E2;color:#991B1B;padding:10px;border-radius:10px;margin-top:10px}
+input{width:100%;padding:12px;border:1px solid var(--b);border-radius:10px;margin-top:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{flex:1;min-width:120px;padding:12px;border:0;border-radius:11px;font-weight:900;cursor:pointer;color:#fff}
+.btn.green{background:var(--g)}.btn.red{background:var(--r)}
+.btn.blue{background:var(--p)}.btn.orange{background:var(--s)}
+.btn.grey{background:#64748B}
+.empty{text-align:center;padding:40px;color:#718096;background:#fff;border-radius:14px}
+label{font-weight:700;font-size:.85rem;display:block;margin-top:14px}
 </style>
 </head>
 <body>
-<header>
-  <a href="index.html">← FOSNALIC <span>MARKET</span></a>
-  <b>ADMIN</b>
-</header>
+<header><a href="index.html">← FOSNALIC <span>MARKET ADMIN</span></a></header>
 
 <div class="wrap">
-  <h1>Ad Moderation</h1>
-  <p class="sub">Approve good ads, reject spam and scams.</p>
+  <h1>Admin Dashboard</h1>
   <div class="msg" id="msg"></div>
-
-  <section class="card" id="authCard">
-    <label>Admin email</label>
-    <input id="email" type="email" autocomplete="email" placeholder="Admin email">
-    <label>Password</label>
-    <input id="password" type="password" autocomplete="current-password" placeholder="Password">
-    <button class="btn blue" id="loginBtn">Admin Log In</button>
-  </section>
-
-  <section id="panel" style="display:none">
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <div><b id="who"></b><div class="meta" id="counts"></div></div>
-      <div>
-        <button class="btn ghost" id="refreshBtn">Refresh</button>
-        <button class="btn ghost" id="logoutBtn">Sign Out</button>
-      </div>
-    </div>
-
-    <div class="tabs">
-      <button class="tab active" data-status="pending">Pending</button>
-      <button class="tab" data-status="approved">Approved</button>
-      <button class="tab" data-status="rejected">Rejected</button>
-      <button class="tab" data-status="sold">Sold</button>
-    </div>
-
-    <div id="list"><div class="card empty">Loading...</div></div>
-  </section>
+  <div id="content"><div class="empty">Checking admin access...</div></div>
 </div>
 
 <script>
 const SUPABASE_URL = "https://lqqbvzttjstchkjfajwj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_OD5wXFcYixFPoaQuRXcMoA_DIBcjRM7";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let user = null;
-let currentStatus = "pending";
-
 const $ = id => document.getElementById(id);
-const fmt = n => n == null ? "Price on request" : "UGX " + Number(n).toLocaleString();
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n == null ? "Price on request"
+  : "UGX " + Number(n).toLocaleString();
 
-function show(text, ok=false){
-  msg.textContent = text;
-  msg.className = "msg " + (ok ? "ok" : "err");
+let tab = "pending";
+let ads = [];
+
+function show(text, type="err"){
+  $("msg").textContent = text;
+  $("msg").className = "msg " + type;
   window.scrollTo({top:0, behavior:"smooth"});
 }
 
-async function refreshUser(){
+async function init(){
   const { data } = await client.auth.getSession();
-  user = data.session?.user || null;
-  authCard.style.display = user ? "none" : "block";
-  panel.style.display = user ? "block" : "none";
-  if (user){
-    who.textContent = "👋 " + (user.user_metadata?.full_name || user.email);
-    loadAds();
-  }
-}
-
-loginBtn.onclick = async () => {
-  const { error } = await client.auth.signInWithPassword({
-    email: email.value.trim(), password: password.value });
-  if (error) return show(error.message);
-  show("Logged in.", true);
-  refreshUser();
-};
-
-logoutBtn.onclick = async () => { await client.auth.signOut(); refreshUser(); };
-refreshBtn.onclick = () => loadAds();
-
-document.querySelectorAll(".tab").forEach(tab => {
-  tab.onclick = () => {
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    tab.classList.add("active");
-    currentStatus = tab.dataset.status;
-    loadAds();
-  };
-});
-
-async function loadAds(){
-  list.innerHTML = '<div class="card empty">Loading...</div>';
-
-  const { data, error } = await client.from("listings")
-    .select("id,title,description,price,district,city,status,attributes,created_at,categories(name),listing_images(storage_path,sort_order),profiles(full_name,email,phone,whatsapp)")
-    .eq("status", currentStatus)
-    .order("created_at", { ascending:false })
-    .limit(100);
-
-  if (error) {
-    list.innerHTML = "";
-    return show(error.message);
-  }
-
-  counts.textContent = data.length + " " + currentStatus + " ad(s)";
-
-  if (!data.length){
-    list.innerHTML = `<div class="card empty">No ${esc(currentStatus)} ads.</div>`;
+  const user = data.session?.user;
+  if (!user){
+    $("content").innerHTML =
+      `<div class="empty">Log in first.<br><br>
+       <a href="account.html" style="color:#2A4B7C;font-weight:900">Go to My Account</a></div>`;
     return;
   }
-
-  list.innerHTML = data.map(a => {
-    const imgs = (a.listing_images || []).sort((x,y)=>x.sort_order-y.sort_order);
-    const img = imgs.length
-      ? client.storage.from("listing-images").getPublicUrl(imgs[0].storage_path).data.publicUrl
-      : "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=70";
-    const seller = a.profiles || {};
-    const attrs = Object.entries(a.attributes || {})
-      .map(([k,v]) => `${k}: ${v}`).join(" • ");
-
-    return `
-    <article class="card">
-      <div class="ad">
-        <img src="${esc(img)}" alt="">
-        <div>
-          <span class="badge">${esc(a.status.toUpperCase())}</span>
-          <div class="price">${fmt(a.price)}</div>
-          <h3>${esc(a.title)}</h3>
-          <p class="meta">${esc(a.categories?.name || "Other")} • ${esc(a.city || "")}, ${esc(a.district || "")}</p>
-          <p class="meta">Seller: ${esc(seller.full_name || "")} • ${esc(seller.email || "")}</p>
-          <p class="meta">Phone: ${esc(seller.phone || "-")} • WhatsApp: ${esc(seller.whatsapp || "-")}</p>
-          ${attrs ? `<p class="meta">${esc(attrs)}</p>` : ""}
-          <p style="margin-top:8px">${esc(a.description || "")}</p>
-          <p class="meta">${new Date(a.created_at).toLocaleString()}</p>
-        </div>
-      </div>
-      <div class="actions">
-        ${a.status !== "approved"
-          ? `<button class="btn approve" data-act="approved" data-id="${a.id}">✓ Approve</button>` : ""}
-        ${a.status !== "rejected"
-          ? `<button class="btn reject" data-act="rejected" data-id="${a.id}">✕ Reject</button>` : ""}
-      </div>
-    </article>`;
-  }).join("");
-
-  list.querySelectorAll("[data-act]").forEach(btn => {
-    btn.onclick = () => moderate(btn.dataset.id, btn.dataset.act, btn);
-  });
-}
-
-async function moderate(id, action, btn){
-  let reason = null;
-  if (action === "rejected"){
-    reason = prompt("Reason for rejection (seller will see this):", "Does not meet market rules");
-    if (reason === null) return;
+  const { data: profile } = await client.from("profiles")
+    .select("role,full_name").eq("id", user.id).maybeSingle();
+  if (!profile || profile.role !== "admin"){
+    $("content").innerHTML =
+      `<div class="empty">Access denied. This page is for admin only.</div>`;
+    return;
   }
-  btn.disabled = true;
-  btn.textContent = "Working...";
-
-  const { error } = await client.rpc("admin_moderate_listing", {
-    target_listing: id,
-    action: action,
-    reason: reason
-  });
-
-  if (error){
-    btn.disabled = false;
-    return show(error.message);
-  }
-  show(action === "approved" ? "✅ Ad approved and now live." : "Ad rejected.", true);
+  renderShell();
   loadAds();
 }
 
-client.auth.onAuthStateChange(() => refreshUser());
-refreshUser();
+function renderShell(){
+  $("content").innerHTML = `
+    <div class="stats" id="stats"></div>
+    <div class="tabs">
+      ${["pending","approved","rejected","sold"].map(t =>
+        `<button data-tab="${t}" class="${t===tab?'active':''}">
+           ${t[0].toUpperCase()+t.slice(1)}
+         </button>`).join("")}
+    </div>
+    <div id="list"><div class="empty">Loading...</div></div>`;
+  document.querySelectorAll("[data-tab]").forEach(btn =>
+    btn.onclick = () => { tab = btn.dataset.tab; renderShell(); loadAds(); });
+}
+
+async function loadStats(){
+  const statuses = ["pending","approved","rejected","sold"];
+  const counts = await Promise.all(statuses.map(async s => {
+    const { count } = await client.from("listings")
+      .select("id", { count:"exact", head:true }).eq("status", s);
+    return [s, count || 0];
+  }));
+  $("stats").innerHTML = counts.map(([s,n]) =>
+    `<div class="stat"><b>${n}</b>${s}</div>`).join("");
+}
+
+async function loadAds(){
+  loadStats();
+  const { data, error } = await client.from("listings")
+    .select("id,title,description,price,district,city,status,edit_count,rejection_reason,created_at,expires_at,seller_id,categories(name),listing_images(storage_path,sort_order)")
+    .eq("status", tab)
+    .order("created_at", { ascending:false })
+    .limit(100);
+  if (error) return show(error.message);
+  ads = data || [];
+
+  $("list").innerHTML = ads.length ? ads.map(a => {
+    const images = (a.listing_images || [])
+      .sort((x,y) => x.sort_order - y.sort_order)
+      .map(im => client.storage.from("listing-images")
+        .getPublicUrl(im.storage_path).data.publicUrl);
+    return `
+    <article class="ad">
+      <div class="price">${fmt(a.price)}</div>
+      <h3>${esc(a.title)}</h3>
+      <p class="meta">
+        ${esc(a.categories?.name || "")} • ${esc(a.city || "")}, ${esc(a.district || "")}<br>
+        Posted: ${new Date(a.created_at).toLocaleString()}<br>
+        Edits used: ${a.edit_count || 0} / 3<br>
+        Seller ID: ${esc(a.seller_id)}
+      </p>
+      <div class="photos">
+        ${images.map(src => `<img src="${esc(src)}" alt="">`).join("")}
+      </div>
+      <p>${esc(a.description || "")}</p>
+      ${a.rejection_reason
+        ? `<div class="reason"><b>Rejection reason:</b> ${esc(a.rejection_reason)}</div>` : ""}
+
+      <label>Rejection reason (required if rejecting)</label>
+      <input id="reason-${a.id}"
+        placeholder="Example: Photos unclear, add clear photos"
+        value="${esc(a.rejection_reason || "")}">
+
+      <div class="actions">
+        ${a.status !== "approved"
+          ? `<button class="btn green" data-approve="${a.id}">✓ Approve</button>` : ""}
+        ${a.status !== "rejected"
+          ? `<button class="btn red" data-reject="${a.id}">✕ Reject</button>` : ""}
+        <button class="btn orange" data-reset="${a.id}">Reset Edits</button>
+        <button class="btn grey" data-del="${a.id}">Delete</button>
+      </div>
+    </article>`;
+  }).join("")
+  : `<div class="empty">No ${tab} ads.</div>`;
+
+  bindActions();
+}
+
+function bindActions(){
+  document.querySelectorAll("[data-approve]").forEach(btn =>
+    btn.onclick = async () => {
+      const { error } = await client.from("listings").update({
+        status: "approved",
+        rejection_reason: null,
+        expires_at: new Date(Date.now() + 30*24*60*60*1000).toISOString()
+      }).eq("id", btn.dataset.approve);
+      if (error) return show(error.message);
+      show("✅ Ad approved for 30 days.", "ok");
+      loadAds();
+    });
+
+  document.querySelectorAll("[data-reject]").forEach(btn =>
+    btn.onclick = async () => {
+      const reason = $("reason-" + btn.dataset.reject).value.trim();
+      if (reason.length < 5)
+        return show("Write a rejection reason first, so seller knows what to fix.");
+      const { error } = await client.from("listings").update({
+        status: "rejected",
+        rejection_reason: reason
+      }).eq("id", btn.dataset.reject);
+      if (error) return show(error.message);
+      show("Ad rejected. Seller will see your reason in My Account.", "ok");
+      loadAds();
+    });
+
+  document.querySelectorAll("[data-reset]").forEach(btn =>
+    btn.onclick = async () => {
+      const { error } = await client.from("listings")
+        .update({ edit_count: 0 }).eq("id", btn.dataset.reset);
+      if (error) return show(error.message);
+      show("✅ Edit limit reset. Seller gets 3 edits again.", "ok");
+      loadAds();
+    });
+
+  document.querySelectorAll("[data-del]").forEach(btn =>
+    btn.onclick = async () => {
+      if (!confirm("Delete this ad permanently?")) return;
+      const { error } = await client.from("listings")
+        .delete().eq("id", btn.dataset.del);
+      if (error) return show(error.message);
+      show("Ad deleted.", "ok");
+      loadAds();
+    });
+}
+
+init();
 </script>
 </body>
 </html>
