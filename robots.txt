@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /account.html
+Disallow: /chat.html
+Disallow: /control.html
+
+Sitemap: https://market.fosnalictechs.dpdns.org/sitemap.xml
