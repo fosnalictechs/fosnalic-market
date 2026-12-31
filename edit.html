@@ -7,374 +7,176 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--p:#2A4B7C;--s:#FF6B35;--g:#00A651;--r:#DC2626;--bg:#F4F6F9;--b:#E2E8F0}
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
-body{background:var(--bg);color:#1F2937;padding-bottom:96px}
-header{background:var(--p);color:#fff;padding:14px 16px}
-header a{color:#fff;text-decoration:none;font-weight:900}header span{color:var(--s)}
+:root{--p:#131921;--p2:#232F3E;--s:#FF9900;--g:#00A651;--r:#DC2626;--bg:#EAEDED;--b:#D5D9D9}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:var(--bg);color:#0F1111;padding-bottom:96px}
+header{background:var(--p);color:#fff;padding:13px 16px;position:sticky;top:0;z-index:50}
+header a{color:#fff;text-decoration:none;font-weight:900;font-size:1.15rem}header span{color:var(--s)}
 .wrap{max-width:720px;margin:auto;padding:16px}
-.card{background:#fff;border:1px solid var(--b);border-radius:16px;padding:20px;margin-bottom:16px}
-h1{font-size:1.4rem;margin-bottom:6px}.sub{color:#718096;margin-bottom:16px;font-size:.92rem}
+.card{background:#fff;border:1px solid var(--b);border-radius:12px;padding:20px;margin-bottom:16px}
+h1{font-size:1.4rem;margin-bottom:6px}.sub{color:#565959;margin-bottom:16px;font-size:.9rem}
 label{display:block;font-weight:700;font-size:.88rem;margin:14px 0 6px}
-input,select,textarea{width:100%;padding:12px;border:1px solid var(--b);border-radius:10px;font-size:1rem;background:#fff}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--b);border-radius:9px;font-size:.96rem;background:#fff}
 textarea{min-height:110px}
-.check{display:flex;gap:10px;align-items:center;font-weight:700;margin-top:12px}
-.check input{width:auto}
+.check{display:flex;gap:10px;align-items:center;font-weight:700;margin-top:12px}.check input{width:auto}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.btn{width:100%;padding:14px;border:0;border-radius:11px;font-weight:900;cursor:pointer;margin-top:16px}
-.btn.primary{background:var(--g);color:#fff}.btn:disabled{opacity:.55}
-.msg{display:none;padding:12px;border-radius:10px;margin-bottom:14px}
-.msg.err{display:block;background:#FEE2E2;color:#991B1B}
-.msg.ok{display:block;background:#DCFCE7;color:#166534}
-.msg.warn{display:block;background:#FFF7ED;color:#9A3412}
-.photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-.photo{position:relative}
-.photo img{width:104px;height:104px;object-fit:cover;border-radius:10px;border:1px solid var(--b);display:block}
+.btn{width:100%;padding:14px;border:0;border-radius:9px;font-weight:900;cursor:pointer;margin-top:16px;background:var(--g);color:#fff}
+.btn:disabled{opacity:.55}
+.msg{display:none;padding:12px;border-radius:9px;margin-bottom:14px}
+.msg.err{display:block;background:#FEE2E2;color:#991B1B}.msg.ok{display:block;background:#DCFCE7;color:#166534}.msg.warn{display:block;background:#FFF7ED;color:#9A3412}
+.photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.photo{position:relative}
+.photo img{width:104px;height:104px;object-fit:cover;border-radius:9px;border:1px solid var(--b);display:block}
 .photo button{position:absolute;top:5px;right:5px;background:var(--r);color:#fff;border:0;width:28px;height:28px;border-radius:50%;cursor:pointer;font-weight:900}
-.small{font-size:.82rem;color:#718096}
-.bottom-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--b);display:flex;z-index:50}
-.bottom-nav a{flex:1;text-align:center;padding:9px 2px;color:#475569;text-decoration:none;font-size:.72rem;font-weight:700}
-.bottom-nav i{display:block;font-size:1.15rem;margin-bottom:2px}
-.powered{position:fixed;right:10px;bottom:64px;background:#12263F;color:#fff;font-size:.68rem;font-weight:800;padding:7px 10px;border-radius:20px;z-index:49;opacity:.92;pointer-events:none}
+.small{font-size:.82rem;color:#565959}
+.powered{position:fixed;right:12px;bottom:68px;background:var(--p);color:#fff;font-size:.68rem;font-weight:800;padding:6px 11px;border-radius:20px;z-index:49;opacity:.95;pointer-events:none}
 .powered span{color:var(--s)}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--b);display:flex;z-index:50}
+.bottom-nav a{flex:1;text-align:center;padding:8px 2px;color:#475569;text-decoration:none;font-size:.7rem;font-weight:700}
+.bottom-nav i{display:block;font-size:1.15rem;margin-bottom:2px}.bottom-nav a.sell{color:var(--g)}
 @media(max-width:560px){.row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header><a href="account.html">← FOSNALIC <span>MARKET</span></a></header>
-
 <div class="wrap">
-<h1>Edit Ad</h1>
-<p class="sub">Saving a rejected or approved ad resubmits it for admin review (admins publish directly).</p>
-<div class="msg" id="msg"></div>
-
-<section class="card" id="formCard" style="display:none">
-  <div class="msg warn" id="statusMsg"></div>
-
-  <label>Category</label>
-  <select id="category"></select>
-  <div id="dynamicFields"></div>
-
-  <label>Title</label>
-  <input id="title" maxlength="120">
-  <label>Description</label>
-  <textarea id="description"></textarea>
-
-  <div class="row">
-    <div><label>Price (UGX)</label><input id="price" type="number" min="0"></div>
-    <div><label>Condition</label>
-      <select id="condition">
-        <option value="">Select</option><option value="new">New</option>
-        <option value="used">Used</option><option value="refurbished">Refurbished</option>
-        <option value="not_applicable">Not applicable / service</option>
-      </select>
+  <h1>Edit Ad</h1>
+  <p class="sub">Saving a rejected or approved ad resubmits it for admin review (admins publish directly).</p>
+  <div class="msg" id="msg"></div>
+  <section class="card" id="formCard" style="display:none">
+    <div class="msg warn" id="statusMsg"></div>
+    <label>Category</label><select id="category"></select>
+    <div id="dynamicFields"></div>
+    <label>Title</label><input id="title" maxlength="120">
+    <label>Description</label><textarea id="description"></textarea>
+    <div class="row">
+      <div><label>Price (UGX)</label><input id="price" type="number" min="0"></div>
+      <div><label>Condition</label>
+        <select id="condition">
+          <option value="">Select</option><option value="new">New</option><option value="used">Used</option>
+          <option value="refurbished">Refurbished</option><option value="not_applicable">Not applicable / service</option>
+        </select>
+      </div>
     </div>
-  </div>
-  <label class="check"><input type="checkbox" id="contactForPrice"> Contact for price (hide price)</label>
-  <label class="check"><input type="checkbox" id="negotiable"> Price is negotiable</label>
-
-  <div class="row">
-    <div><label>District</label>
-      <input id="district" list="districtList" placeholder="Type district">
-      <datalist id="districtList">
-        <option value="Kampala"><option value="Wakiso"><option value="Mukono">
-        <option value="Jinja"><option value="Mbarara"><option value="Gulu">
-        <option value="Lira"><option value="Mbale"><option value="Arua">
-        <option value="Fort Portal"><option value="Masaka"><option value="Hoima">
-        <option value="Soroti"><option value="Kabale"><option value="Kasese">
-        <option value="Mityana"><option value="Mpigi"><option value="Luwero">
-        <option value="Iganga"><option value="Tororo"><option value="Busia">
-        <option value="Kayunga"><option value="Rakai"><option value="Mubende">
-        <option value="Kiryandongo"><option value="Nebbi"><option value="Yumbe">
-        <option value="Kitgum"><option value="Pader"><option value="Apac">
-        <option value="Dokolo"><option value="Kumi"><option value="Pallisa">
-        <option value="Budaka"><option value="Sironko"><option value="Kapchorwa">
-        <option value="Rukungiri"><option value="Ntungamo"><option value="Bushenyi">
-        <option value="Ibanda"><option value="Kamuli"><option value="Bugiri">
-        <option value="Mayuge"><option value="Namutumba"><option value="Kaliro">
-        <option value="Buyende"><option value="Luuka"><option value="Bukedea">
-        <option value="Ngora"><option value="Serere"><option value="Katakwi">
-        <option value="Amuria"><option value="Kaberamaido"><option value="Kole">
-        <option value="Oyam"><option value="Amolatar"><option value="Alebtong">
-        <option value="Otuke"><option value="Agago"><option value="Lamwo">
-        <option value="Amuru"><option value="Nwoya"><option value="Omoro">
-        <option value="Moyo"><option value="Adjumani"><option value="Obongi">
-        <option value="Maracha"><option value="Koboko"><option value="Zombo">
-        <option value="Pakwach"><option value="Buliisa"><option value="Masindi">
-        <option value="Kagadi"><option value="Kakumiro"><option value="Kibaale">
-        <option value="Kyegegwa"><option value="Kyenjojo"><option value="Kamwenge">
-        <option value="Kitagwenda"><option value="Bundibugyo"><option value="Ntoroko">
-        <option value="Bunyangabu"><option value="Rubirizi"><option value="Mitooma">
-        <option value="Sheema"><option value="Buhweju"><option value="Isingiro">
-        <option value="Kiruhura"><option value="Kazo"><option value="Lyantonde">
-        <option value="Sembabule"><option value="Kalungu"><option value="Bukomansimbi">
-        <option value="Kyotera"><option value="Kalangala"><option value="Gomba">
-        <option value="Butambala"><option value="Nakaseke"><option value="Nakasongola">
-        <option value="Kyankwanzi"><option value="Kiboga"><option value="Kassanda">
-        <option value="Buikwe"><option value="Buvuma"><option value="Namisindwa">
-        <option value="Manafwa"><option value="Bududa"><option value="Bulambuli">
-        <option value="Kween"><option value="Bukwo"><option value="Butaleja">
-        <option value="Kibuku"><option value="Butebo"><option value="Namayingo">
-        <option value="Rubanda"><option value="Rukiga"><option value="Kisoro">
-        <option value="Kanungu">
-      </datalist>
+    <label class="check"><input type="checkbox" id="contactForPrice"> Contact for price (hide price)</label>
+    <label class="check"><input type="checkbox" id="negotiable"> Price is negotiable</label>
+    <div class="row">
+      <div><label>District</label><input id="district" list="districtList">
+        <datalist id="districtList">
+          <option value="Kampala"><option value="Wakiso"><option value="Mukono"><option value="Jinja"><option value="Mbarara"><option value="Gulu"><option value="Lira"><option value="Mbale"><option value="Arua"><option value="Fort Portal"><option value="Masaka"><option value="Hoima">
+        </datalist>
+      </div>
+      <div><label>Town / Area</label><input id="city"></div>
     </div>
-    <div><label>Town / Area</label><input id="city"></div>
-  </div>
-
-  <div class="row">
-    <div><label>Delivery</label>
-      <select id="deliveryOption">
-        <option value="pickup">Pickup only</option>
-        <option value="delivery">Delivery available</option>
-        <option value="both">Pickup or delivery</option>
-        <option value="online">Online / digital</option>
-      </select>
+    <div class="row">
+      <div><label>Delivery</label>
+        <select id="deliveryOption">
+          <option value="pickup">Pickup only</option><option value="delivery">Delivery available</option>
+          <option value="both">Pickup or delivery</option><option value="online">Online / digital</option>
+        </select>
+      </div>
+      <div><label>Delivery Fee (UGX, optional)</label><input id="deliveryFee" type="number" min="0"></div>
     </div>
-    <div><label>Delivery Fee (UGX, optional)</label>
-      <input id="deliveryFee" type="number" min="0" placeholder="Example: 5000">
-    </div>
-  </div>
-
-  <label>Current Photos</label>
-  <div class="photos" id="currentPhotos"></div>
-  <p class="small">Tap ✕ to delete a photo.</p>
-
-  <label>Add New Photos</label>
-  <input id="photos" type="file" accept="image/*" multiple>
-  <div class="photos" id="previews"></div>
-  <p class="small">Maximum 6 photos total. New photos are compressed automatically.</p>
-
-  <button class="btn primary" id="saveBtn">Save Changes</button>
-</section>
+    <label>Current Photos</label><div class="photos" id="currentPhotos"></div>
+    <label>Add New Photos</label><input id="photos" type="file" accept="image/*" multiple><div class="photos" id="previews"></div>
+    <button class="btn" id="saveBtn">Save Changes</button>
+  </section>
 </div>
-
 <div class="powered">Powered by <span>Fosnalic Techs</span></div>
 <nav class="bottom-nav">
   <a href="index.html"><i class="fa-solid fa-house"></i>Home</a>
   <a href="index.html#search"><i class="fa-solid fa-magnifying-glass"></i>Search</a>
-  <a href="post.html"><i class="fa-solid fa-circle-plus"></i>Sell</a>
+  <a class="sell" href="post.html"><i class="fa-solid fa-circle-plus"></i>Sell</a>
   <a href="chat.html"><i class="fa-solid fa-comments"></i>Chats</a>
   <a href="account.html"><i class="fa-solid fa-user"></i>Account</a>
 </nav>
-
 <script>
 const SUPABASE_URL = "https://lqqbvzttjstchkjfajwj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_OD5wXFcYixFPoaQuRXcMoA_DIBcjRM7";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const listingId = new URLSearchParams(location.search).get("id");
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
-  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let user = null, isAdmin = false, listing = null, fields = [], images = [];
-
-function show(text, type="err"){
-  $("msg").textContent = text;
-  $("msg").className = "msg " + type;
-  window.scrollTo({top:0, behavior:"smooth"});
-}
-
-$("contactForPrice").onchange = () => {
-  $("price").disabled = $("contactForPrice").checked;
-  if ($("contactForPrice").checked) $("price").value = "";
-};
-
+function show(t, type="err"){ $("msg").textContent=t; $("msg").className="msg "+type; window.scrollTo({top:0,behavior:"smooth"}); }
+$("contactForPrice").onchange = () => { $("price").disabled=$("contactForPrice").checked; if($("contactForPrice").checked)$("price").value=""; };
 async function init(){
-  if (!listingId) return show("No ad selected. Go back to My Account.");
-  const { data } = await client.auth.getSession();
-  user = data.session?.user || null;
-  if (!user){
-    show("Log in first from My Account.");
-    setTimeout(() => location.href = "account.html", 1500);
-    return;
-  }
-
-  const { data: prof } = await client.from("profiles")
-    .select("role").eq("id", user.id).maybeSingle();
+  if (!listingId) return show("No ad selected.");
+  const { data } = await client.auth.getSession(); user = data.session?.user || null;
+  if (!user) return location.href = "account.html";
+  const { data: prof } = await client.from("profiles").select("role").eq("id", user.id).maybeSingle();
   isAdmin = prof?.role === "admin";
-
-  const { data: cats } = await client.from("categories")
-    .select("id,name").eq("is_active", true).is("parent_id", null).order("sort_order");
-  $("category").innerHTML = (cats || []).map(c =>
-    `<option value="${c.id}">${esc(c.name)}</option>`).join("");
-
-  const query = client.from("listings").select("*").eq("id", listingId);
-  if (!isAdmin) query.eq("seller_id", user.id);
-  const { data: ad, error } = await query.single();
-  if (error || !ad) return show("Ad not found, or it is not your ad.");
+  const { data: cats } = await client.from("categories").select("id,name").eq("is_active",true).is("parent_id",null).order("sort_order");
+  $("category").innerHTML = (cats||[]).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+  const q = client.from("listings").select("*").eq("id", listingId);
+  if (!isAdmin) q.eq("seller_id", user.id);
+  const { data: ad, error } = await q.single();
+  if (error || !ad) return show("Ad not found.");
   listing = ad;
-
-  $("category").value = ad.category_id;
-  $("title").value = ad.title || "";
-  $("description").value = ad.description || "";
-  $("contactForPrice").checked = !!ad.contact_for_price;
-  $("price").value = ad.contact_for_price ? "" : (ad.price ?? "");
-  $("price").disabled = !!ad.contact_for_price;
-  $("condition").value = ad.condition || "";
-  $("negotiable").checked = !!(ad.negotiable || ad.attributes?.negotiable);
-  $("district").value = ad.district || "Kampala";
-  $("city").value = ad.city || "";
-  $("deliveryOption").value = ad.delivery_option || "pickup";
-  $("deliveryFee").value = ad.delivery_fee ?? "";
-
-  const used = ad.edit_count || 0;
-  $("statusMsg").textContent =
-    `Status: ${ad.status.toUpperCase()} • Edits used: ${used} / 3` +
-    (ad.rejection_reason ? ` • Rejection reason: ${ad.rejection_reason}` : "");
-
-  if (!isAdmin && used >= 3) {
-    show("Edit limit reached (3/3). Contact admin to unlock more edits for this ad.");
-    $("saveBtn").disabled = true;
-    $("saveBtn").textContent = "Edit Limit Reached (Contact Admin)";
-  }
-
-  await loadFields(ad.attributes || {});
-  await loadImages();
-  $("formCard").style.display = "block";
+  $("category").value=ad.category_id; $("title").value=ad.title||""; $("description").value=ad.description||"";
+  $("contactForPrice").checked=!!ad.contact_for_price; $("price").value=ad.contact_for_price?"":(ad.price??""); $("price").disabled=!!ad.contact_for_price;
+  $("condition").value=ad.condition||""; $("negotiable").checked=!!(ad.negotiable||ad.attributes?.negotiable);
+  $("district").value=ad.district||"Kampala"; $("city").value=ad.city||"";
+  $("deliveryOption").value=ad.delivery_option||"pickup"; $("deliveryFee").value=ad.delivery_fee??"";
+  const used = ad.edit_count||0;
+  $("statusMsg").textContent = `Status: ${ad.status.toUpperCase()} • Edits used: ${used}/3` + (ad.rejection_reason?` • Rejection: ${ad.rejection_reason}`:"");
+  if (!isAdmin && used>=3){ $("saveBtn").disabled=true; $("saveBtn").textContent="Edit Limit Reached (Contact Admin)"; }
+  await loadFields(ad.attributes||{}); await loadImages(); $("formCard").style.display="block";
 }
-
 async function loadFields(values){
-  $("dynamicFields").innerHTML = ""; fields = [];
-  const { data } = await client.from("category_fields")
-    .select("*").eq("category_id", $("category").value).order("sort_order");
-  fields = data || [];
-  $("dynamicFields").innerHTML = fields.map(f => {
-    const v = values[f.key] ?? "";
-    const req = f.required ? " *" : "";
-    if (f.field_type === "select")
-      return `<label>${esc(f.label)}${req}</label>
-        <select data-key="${esc(f.key)}">
-          <option value="">Select</option>
-          ${(f.options || []).map(o => `<option ${String(v)===o?"selected":""}>${esc(o)}</option>`).join("")}
-        </select>`;
-    if (f.field_type === "boolean")
-      return `<label>${esc(f.label)}${req}</label>
-        <select data-key="${esc(f.key)}">
-          <option value="">Select</option>
-          <option value="true" ${v===true?"selected":""}>Yes</option>
-          <option value="false" ${v===false?"selected":""}>No</option>
-        </select>`;
-    return `<label>${esc(f.label)}${req}</label>
-      <input data-key="${esc(f.key)}" type="${f.field_type==="number"?"number":"text"}" value="${esc(v)}">`;
-  }).join("");
+  const { data } = await client.from("category_fields").select("*").eq("category_id",$("category").value).order("sort_order");
+  fields = data||[];
+  $("dynamicFields").innerHTML = fields.map(f => `<label>${esc(f.label)}</label><input data-key="${esc(f.key)}" value="${esc(values[f.key]??"")}">`).join("");
 }
 $("category").onchange = () => loadFields({});
-
 async function loadImages(){
-  const { data } = await client.from("listing_images")
-    .select("*").eq("listing_id", listingId).order("sort_order");
-  images = data || [];
-  $("currentPhotos").innerHTML = images.length ? images.map(im => {
-    const url = client.storage.from("listing-images")
-      .getPublicUrl(im.storage_path).data.publicUrl;
-    return `<div class="photo">
-      <img src="${esc(url)}" alt="">
-      <button type="button" data-del-img="${im.id}" data-path="${esc(im.storage_path)}">✕</button>
-    </div>`;
-  }).join("") : `<p class="small">No photos yet.</p>`;
-
-  $("currentPhotos").querySelectorAll("[data-del-img]").forEach(btn => {
-    btn.onclick = async () => {
-      if (!confirm("Delete this photo?")) return;
-      await client.storage.from("listing-images").remove([btn.dataset.path]);
-      const { error } = await client.from("listing_images")
-        .delete().eq("id", btn.dataset.delImg);
-      if (error) return show(error.message);
-      show("Photo deleted.", "ok");
-      loadImages();
-    };
+  const { data } = await client.from("listing_images").select("*").eq("listing_id",listingId).order("sort_order");
+  images = data||[];
+  $("currentPhotos").innerHTML = images.map(im => {
+    const url = client.storage.from("listing-images").getPublicUrl(im.storage_path).data.publicUrl;
+    return `<div class="photo"><img src="${esc(url)}" alt=""><button type="button" data-del-img="${im.id}" data-path="${esc(im.storage_path)}">✕</button></div>`;
+  }).join("");
+  $("currentPhotos").querySelectorAll("[data-del-img]").forEach(b=>b.onclick=async()=>{
+    await client.storage.from("listing-images").remove([b.dataset.path]);
+    await client.from("listing_images").delete().eq("id",b.dataset.delImg); loadImages();
   });
 }
-
-$("photos").onchange = () => {
-  $("previews").innerHTML = [...$("photos").files].map(f =>
-    `<div class="photo"><img src="${URL.createObjectURL(f)}" alt=""></div>`).join("");
-};
-
+$("photos").onchange = () => { $("previews").innerHTML = [...$("photos").files].map(f=>`<div class="photo"><img src="${URL.createObjectURL(f)}" alt=""></div>`).join(""); };
 function compress(file){
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob(b => b ? resolve(b) : reject(new Error("Compression failed")),
-        "image/webp", 0.78);
-    };
-    img.onerror = reject;
-    img.src = URL.createObjectURL(file);
+  return new Promise((res,rej)=>{
+    const img=new Image(); img.onload=()=>{
+      const sc=Math.min(1,1200/Math.max(img.width,img.height));
+      const c=document.createElement("canvas"); c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      c.toBlob(b=>b?res(b):rej(new Error("fail")),"image/webp",0.78);
+    }; img.onerror=rej; img.src=URL.createObjectURL(file);
   });
 }
-
 $("saveBtn").onclick = async () => {
-  try {
-    if (!isAdmin && (listing.edit_count || 0) >= 3)
-      return show("Edit limit reached (3/3). Contact admin.");
-    if ($("title").value.trim().length < 3) return show("Enter a proper title.");
-    const contact = $("contactForPrice").checked;
-    const priceVal = contact ? null : ($("price").value ? Number($("price").value) : null);
-    if (!contact && (!priceVal || priceVal <= 0))
-      return show("Enter price, or tick Contact for price.");
-
+  try{
+    if (!isAdmin && (listing.edit_count||0)>=3) return show("Edit limit reached (3/3).");
     const newFiles = [...$("photos").files];
-    if (images.length + newFiles.length > 6)
-      return show("Maximum 6 photos total. Delete some first.");
-
-    const attributes = { ...(listing.attributes || {}), negotiable: $("negotiable").checked };
-    for (const f of fields){
-      const el = $("dynamicFields").querySelector(`[data-key="${f.key}"]`);
-      const v = el?.value.trim();
-      if (f.required && !v) return show("Fill required field: " + f.label);
-      if (v) attributes[f.key] =
-        f.field_type === "number" ? Number(v) :
-        f.field_type === "boolean" ? v === "true" : v;
+    if (images.length+newFiles.length>6) return show("Max 6 photos.");
+    $("saveBtn").disabled=true; $("saveBtn").textContent="Saving...";
+    for (let i=0;i<newFiles.length;i++){
+      const blob=await compress(newFiles[i]);
+      const path=`${listing.seller_id}/${listingId}/${Date.now()}-${i}.webp`;
+      await client.storage.from("listing-images").upload(path,blob,{contentType:"image/webp"});
+      await client.from("listing_images").insert({listing_id:listingId,storage_path:path,sort_order:images.length+i});
     }
-
-    $("saveBtn").disabled = true;
-    $("saveBtn").textContent = "Saving...";
-
-    for (let i = 0; i < newFiles.length; i++){
-      const blob = await compress(newFiles[i]);
-      const path = `${listing.seller_id}/${listingId}/${Date.now()}-${i}.webp`;
-      const { error: upError } = await client.storage
-        .from("listing-images").upload(path, blob, { contentType:"image/webp" });
-      if (upError) throw upError;
-      const { error: imgError } = await client.from("listing_images").insert({
-        listing_id: listingId, storage_path: path, sort_order: images.length + i
-      });
-      if (imgError) throw imgError;
-    }
-
+    const contact = $("contactForPrice").checked;
     const { error } = await client.from("listings").update({
-      category_id: Number($("category").value),
-      title: $("title").value.trim(),
-      description: $("description").value.trim(),
-      price: priceVal,
-      contact_for_price: contact,
-      condition: $("condition").value || null,
-      district: $("district").value.trim(),
-      city: $("city").value.trim(),
-      delivery_option: $("deliveryOption").value,
-      delivery_fee: $("deliveryFee").value ? Number($("deliveryFee").value) : null,
-      attributes,
-      status: isAdmin ? "approved" : "pending",
-      rejection_reason: null,
-      edit_count: isAdmin ? (listing.edit_count || 0) : (listing.edit_count || 0) + 1
-    }).eq("id", listingId);
+      category_id:Number($("category").value), title:$("title").value.trim(), description:$("description").value.trim(),
+      price:contact?null:($("price").value?Number($("price").value):null), contact_for_price:contact,
+      condition:$("condition").value||null, district:$("district").value.trim(), city:$("city").value.trim(),
+      delivery_option:$("deliveryOption").value, delivery_fee:$("deliveryFee").value?Number($("deliveryFee").value):null,
+      status:isAdmin?"approved":"pending", rejection_reason:null,
+      edit_count:isAdmin?(listing.edit_count||0):(listing.edit_count||0)+1
+    }).eq("id",listingId);
     if (error) throw error;
-
-    show(isAdmin ? "✅ Ad updated and live." : "✅ Saved and resubmitted for admin approval.", "ok");
-    setTimeout(() => location.href = "account.html", 1500);
-  } catch (e) {
-    show(e.message || "Save failed.");
-  } finally {
-    $("saveBtn").disabled = false;
-    $("saveBtn").textContent = "Save Changes";
-  }
+    show("✅ Saved.", "ok"); setTimeout(()=>location.href="account.html",1200);
+  }catch(e){ show(e.message||"Save failed."); }
+  finally{ $("saveBtn").disabled=false; $("saveBtn").textContent="Save Changes"; }
 };
-
 init();
 </script>
 </body>
