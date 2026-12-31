@@ -192,7 +192,7 @@ async function loadMyAds(){
       <div class="actions">
         ${a.status==="approved"
           ? `<button class="btn green" data-sold="${a.id}">Mark Sold</button>` : ""}
-        <button class="btn orange" data-edit="${a.id}">Edit Price</button>
+        <a class="btn orange" style="text-decoration:none;text-align:center" href="edit.html?id=${a.id}">Edit Ad</a>
         <button class="btn red" data-del="${a.id}">Delete</button>
       </div>
     </article>`;
