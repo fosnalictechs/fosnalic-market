@@ -7,35 +7,44 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--p:#2A4B7C;--s:#FF6B35;--g:#00A651;--r:#DC2626;--bg:#F4F6F9;--b:#E2E8F0}
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
-body{background:var(--bg);color:#1F2937;padding-bottom:40px}
-header{background:var(--p);color:#fff;padding:14px 16px}
-header a{color:#fff;text-decoration:none;font-weight:900}header span{color:var(--s)}
-.wrap{max-width:720px;margin:auto;padding:16px}
-.card{background:#fff;border:1px solid var(--b);border-radius:16px;padding:20px;margin-bottom:16px}
-h1{font-size:1.4rem;margin-bottom:14px}h2{font-size:1.1rem;margin:8px 0 12px}
+:root{--p:#131921;--p2:#232F3E;--s:#FF9900;--g:#00A651;--r:#DC2626;--bg:#EAEDED;--b:#D5D9D9}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:var(--bg);color:#0F1111;padding-bottom:96px}
+header{background:var(--p);color:#fff;padding:13px 16px;position:sticky;top:0;z-index:50}
+header a{color:#fff;text-decoration:none;font-weight:900;font-size:1.15rem}header span{color:var(--s)}
+.wrap{max-width:740px;margin:auto;padding:16px}
+.card{background:#fff;border:1px solid var(--b);border-radius:12px;padding:20px;margin-bottom:16px}
+h1{font-size:1.45rem;margin-bottom:12px}h2{font-size:1.12rem;margin:6px 0 12px}
 .tabs{display:flex;gap:8px;margin-bottom:16px}
-.tabs button{flex:1;padding:12px;border:1px solid var(--b);background:#fff;border-radius:11px;font-weight:900;cursor:pointer}
-.tabs button.active{background:var(--p);color:#fff;border-color:var(--p)}
-label{display:block;font-weight:700;font-size:.88rem;margin:13px 0 6px}
-input,textarea,select{width:100%;padding:12px;border:1px solid var(--b);border-radius:10px;font-size:1rem;background:#fff}
+.tabs button{flex:1;padding:11px;border:1px solid var(--b);background:#fff;border-radius:9px;font-weight:900;cursor:pointer}
+.tabs button.active{background:var(--p2);color:#fff;border-color:var(--p2)}
+label{display:block;font-weight:700;font-size:.86rem;margin:12px 0 5px}
+input,textarea,select{width:100%;padding:11px;border:1px solid var(--b);border-radius:9px;font-size:.96rem;background:#fff}
 textarea{min-height:90px;resize:vertical}
-.btn{display:block;width:100%;padding:14px;border:0;border-radius:11px;font-weight:900;cursor:pointer;margin-top:16px;text-align:center;text-decoration:none}
-.btn.primary{background:var(--g);color:#fff}.btn.blue{background:var(--p);color:#fff}
-.btn.orange{background:var(--s);color:#fff}.btn.red{background:var(--r);color:#fff}
-.btn.grey{background:#EEF2F7;color:#1F2937}.btn:disabled{opacity:.55}
-.msg{display:none;padding:12px;border-radius:10px;margin-bottom:14px;line-height:1.45}
+.agree{display:flex;gap:9px;align-items:flex-start;margin-top:14px;font-size:.88rem;line-height:1.4;font-weight:600}
+.agree input{width:auto;margin-top:3px}
+.agree a{color:#0066C0;font-weight:800;text-decoration:underline}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:9px;font-weight:900;cursor:pointer;margin-top:14px;text-align:center;text-decoration:none}
+.btn.primary{background:var(--g);color:#fff}.btn.blue{background:var(--p2);color:#fff}
+.btn.orange{background:var(--s);color:#111}.btn.red{background:var(--r);color:#fff}
+.btn.grey{background:#EEF2F7;color:#0F1111}.btn:disabled{opacity:.55}
+.msg{display:none;padding:12px;border-radius:9px;margin-bottom:14px;line-height:1.45}
 .msg.err{display:block;background:#FEE2E2;color:#991B1B}
 .msg.ok{display:block;background:#DCFCE7;color:#166534}
-.ad{border:1px solid var(--b);border-radius:13px;padding:14px;margin-bottom:12px}
-.ad .price{color:var(--g);font-weight:900}
+.ad{border:1px solid var(--b);border-radius:11px;padding:14px;margin-bottom:12px}
+.ad .price{color:#B12704;font-weight:900}
 .status{display:inline-block;font-size:.68rem;font-weight:900;padding:3px 9px;border-radius:20px;background:#FFF7ED;color:#9A3412}
 .ad-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.ad-actions .btn{flex:1;margin-top:0;padding:10px;font-size:.85rem;min-width:100px}
-.small{color:#718096;font-size:.85rem}
-.logo-preview{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--b);display:none;margin-top:8px}
-hr{border:0;border-top:1px solid var(--b);margin:22px 0}
+.ad-actions .btn{flex:1;margin-top:0;padding:10px;font-size:.84rem;min-width:100px}
+.small{color:#565959;font-size:.85rem}
+.logo-preview{width:92px;height:92px;border-radius:50%;object-fit:cover;border:2px solid var(--b);display:none;margin-top:8px}
+hr{border:0;border-top:1px solid var(--b);margin:18px 0}
+.powered{position:fixed;right:12px;bottom:68px;background:var(--p);color:#fff;font-size:.68rem;font-weight:800;padding:6px 11px;border-radius:20px;z-index:49;opacity:.95;pointer-events:none}
+.powered span{color:var(--s)}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--b);display:flex;z-index:50}
+.bottom-nav a{flex:1;text-align:center;padding:8px 2px;color:#475569;text-decoration:none;font-size:.7rem;font-weight:700}
+.bottom-nav i{display:block;font-size:1.15rem;margin-bottom:2px}
+.bottom-nav a.sell{color:var(--g)}.bottom-nav a.active{color:var(--s)}
 </style>
 </head>
 <body>
@@ -51,25 +60,32 @@ hr{border:0;border-top:1px solid var(--b);margin:22px 0}
       <button type="button" id="tabSignup">Create Account</button>
     </div>
     <div id="signupFields" style="display:none">
-      <label>Full Name</label>
+      <label>Full Name *</label>
       <input id="fullName" placeholder="Your name" autocomplete="name">
       <label>Business Name (optional)</label>
       <input id="businessName" placeholder="Example: Armstrong Phones">
-      <label>Phone Number</label>
+      <label>Phone Number *</label>
       <input id="phone" placeholder="07XX XXX XXX" autocomplete="tel">
       <label>WhatsApp Number</label>
       <input id="whatsapp" placeholder="07XX XXX XXX">
     </div>
-    <label>Email</label>
+    <label>Email *</label>
     <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
-    <label>Password</label>
+    <label>Password *</label>
     <input id="password" type="password" placeholder="Minimum 6 characters">
+
+    <label class="agree" id="agreeRow" style="display:none">
+      <input type="checkbox" id="agreePrivacy">
+      <span>I have read and agree to the <a href="privacy.html" target="_blank">Privacy Policy &amp; Terms of Use</a> of Fosnalic Market.</span>
+    </label>
+
     <button type="button" class="btn primary" id="authBtn">Log In</button>
   </section>
 
   <section class="card" id="profileCard" style="display:none">
     <h2>My Profile</h2>
     <p class="small" id="userEmail"></p>
+    <div id="badgeInfo" class="small" style="margin-top:4px;font-weight:700;color:#0284C7"></div>
 
     <label>Business Logo / Profile Photo</label>
     <input id="logoFile" type="file" accept="image/*">
@@ -91,6 +107,7 @@ hr{border:0;border-top:1px solid var(--b);margin:22px 0}
     <input id="pWhatsapp" placeholder="07XX XXX XXX">
 
     <button type="button" class="btn blue" id="saveProfileBtn">Save Profile</button>
+    <a class="btn grey" id="viewPublicBtn" href="#">View My Public Seller Profile →</a>
     <hr>
     <a class="btn primary" href="post.html">+ Post New Ad</a>
     <a class="btn orange" href="chat.html">My Chats</a>
@@ -103,6 +120,15 @@ hr{border:0;border-top:1px solid var(--b);margin:22px 0}
   </section>
 </div>
 
+<div class="powered">Powered by <span>Fosnalic Techs</span></div>
+<nav class="bottom-nav">
+  <a href="index.html"><i class="fa-solid fa-house"></i>Home</a>
+  <a href="index.html#search"><i class="fa-solid fa-magnifying-glass"></i>Search</a>
+  <a class="sell" href="post.html"><i class="fa-solid fa-circle-plus"></i>Sell</a>
+  <a href="chat.html"><i class="fa-solid fa-comments"></i>Chats</a>
+  <a href="account.html" class="active"><i class="fa-solid fa-user"></i>Account</a>
+</nav>
+
 <script>
 const SUPABASE_URL = "https://lqqbvzttjstchkjfajwj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_OD5wXFcYixFPoaQuRXcMoA_DIBcjRM7";
@@ -110,12 +136,9 @@ const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt = n => n == null ? "Contact for price"
-  : "UGX " + Number(n).toLocaleString();
+const fmt = n => n == null ? "Contact for price" : "UGX " + Number(n).toLocaleString();
 
-let mode = "login";
-let user = null;
-let logoUrl = "";
+let mode = "login", user = null, logoUrl = "";
 
 function show(text, type="err"){
   $("msg").textContent = text;
@@ -128,6 +151,7 @@ function setMode(next){
   $("tabLogin").classList.toggle("active", mode === "login");
   $("tabSignup").classList.toggle("active", mode === "signup");
   $("signupFields").style.display = mode === "signup" ? "block" : "none";
+  $("agreeRow").style.display = mode === "signup" ? "flex" : "none";
   $("authBtn").textContent = mode === "signup" ? "Create Account" : "Log In";
   $("msg").className = "msg";
 }
@@ -139,6 +163,9 @@ $("authBtn").onclick = async () => {
   const password = $("password").value;
   if (!email.includes("@")) return show("Enter a correct email address.");
   if (password.length < 6) return show("Password must be at least 6 characters.");
+  if (mode === "signup" && !$("agreePrivacy").checked) {
+    return show("Please tick the Privacy Policy & Terms box before creating your account.");
+  }
   $("authBtn").disabled = true;
   $("authBtn").textContent = "Please wait...";
   try {
@@ -158,19 +185,15 @@ $("authBtn").onclick = async () => {
       });
       if (error) throw error;
       if (data.session) { show("✅ Account created.", "ok"); await init(); }
-      else {
-        show("✅ Account created. Check email, confirm, then log in.", "ok");
-        setMode("login");
-      }
+      else { show("✅ Account created. Check email, confirm, then log in.", "ok"); setMode("login"); }
     } else {
       const { error } = await client.auth.signInWithPassword({ email, password });
       if (error) throw error;
       show("✅ Logged in.", "ok");
       await init();
     }
-  } catch (e) {
-    show(e.message || "Something failed. Try again.");
-  } finally {
+  } catch (e) { show(e.message || "Something failed. Try again."); }
+  finally {
     $("authBtn").disabled = false;
     $("authBtn").textContent = mode === "signup" ? "Create Account" : "Log In";
   }
@@ -185,10 +208,20 @@ async function init(){
   if (!user) return;
 
   $("userEmail").textContent = user.email;
+  $("viewPublicBtn").href = `seller.html?id=${encodeURIComponent(user.id)}`;
   const { data: profile, error } = await client.from("profiles")
-    .select("full_name,business_name,bio,district,city,phone,whatsapp,logo_url")
+    .select("full_name,business_name,bio,district,city,phone,whatsapp,logo_url,badge_tier,badge_expires_at,role")
     .eq("id", user.id).maybeSingle();
   if (error) return show(error.message);
+
+  if (profile?.badge_tier && profile.badge_tier !== "none"){
+    const exp = profile.badge_expires_at ? ` (expires ${new Date(profile.badge_expires_at).toLocaleDateString()})` : "";
+    $("badgeInfo").textContent = `Seller Badge: ${profile.badge_tier.toUpperCase()}${exp}`;
+  } else if (profile?.role === "admin"){
+    $("badgeInfo").textContent = "Role: ADMIN (No posting/edit limits)";
+  } else {
+    $("badgeInfo").textContent = "";
+  }
 
   $("pName").value = profile?.full_name || user.user_metadata?.full_name || "";
   $("pBusiness").value = profile?.business_name || user.user_metadata?.business_name || "";
@@ -198,18 +231,14 @@ async function init(){
   $("pPhone").value = profile?.phone || user.user_metadata?.phone || "";
   $("pWhatsapp").value = profile?.whatsapp || user.user_metadata?.whatsapp || "";
   logoUrl = profile?.logo_url || "";
-  if (logoUrl){
-    $("logoPreview").src = logoUrl;
-    $("logoPreview").style.display = "block";
-  }
+  if (logoUrl){ $("logoPreview").src = logoUrl; $("logoPreview").style.display = "block"; }
   loadMyAds();
 }
 
 $("logoFile").onchange = () => {
   const file = $("logoFile").files[0];
   if (!file) return;
-  if (file.size > 3 * 1024 * 1024)
-    return show("Logo is too big. Maximum 3MB.");
+  if (file.size > 3 * 1024 * 1024) return show("Logo is too big. Maximum 3MB.");
   $("logoPreview").src = URL.createObjectURL(file);
   $("logoPreview").style.display = "block";
 };
@@ -222,11 +251,9 @@ $("saveProfileBtn").onclick = async () => {
     if (file){
       const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
       const path = `${user.id}/logo-${Date.now()}.${ext}`;
-      const { error: upErr } = await client.storage
-        .from("listing-images").upload(path, file, { upsert:false });
+      const { error: upErr } = await client.storage.from("listing-images").upload(path, file, { upsert:false });
       if (upErr) throw upErr;
-      logoUrl = client.storage.from("listing-images")
-        .getPublicUrl(path).data.publicUrl;
+      logoUrl = client.storage.from("listing-images").getPublicUrl(path).data.publicUrl;
     }
     const { error } = await client.from("profiles").update({
       full_name: $("pName").value.trim(),
@@ -239,25 +266,17 @@ $("saveProfileBtn").onclick = async () => {
       logo_url: logoUrl || null
     }).eq("id", user.id);
     if (error) throw error;
-    show("✅ Profile saved. Business name and logo will show on your ads.", "ok");
-  } catch (e) {
-    show(e.message || "Profile could not be saved.");
-  } finally {
-    $("saveProfileBtn").disabled = false;
-    $("saveProfileBtn").textContent = "Save Profile";
-  }
+    show("✅ Profile saved.", "ok");
+  } catch (e) { show(e.message || "Profile could not be saved."); }
+  finally { $("saveProfileBtn").disabled = false; $("saveProfileBtn").textContent = "Save Profile"; }
 };
 
-$("logoutBtn").onclick = async () => {
-  await client.auth.signOut();
-  location.reload();
-};
+$("logoutBtn").onclick = async () => { await client.auth.signOut(); location.reload(); };
 
 async function loadMyAds(){
   const { data, error } = await client.from("listings")
     .select("id,title,price,contact_for_price,status,expires_at,created_at,edit_count,rejection_reason")
-    .eq("seller_id", user.id)
-    .order("created_at", { ascending:false });
+    .eq("seller_id", user.id).order("created_at", { ascending:false });
   if (error) return show(error.message);
 
   $("myAds").innerHTML = data.length ? data.map(a => `
@@ -265,45 +284,32 @@ async function loadMyAds(){
       <span class="status">${esc(a.status.toUpperCase())}</span>
       <div class="price">${a.contact_for_price ? "Contact for price" : fmt(a.price)}</div>
       <b>${esc(a.title)}</b>
-      <div class="small">Expires: ${new Date(a.expires_at).toLocaleDateString()}</div>
-      <div class="small">Edits remaining: ${Math.max(0, 3 - (a.edit_count || 0))} / 3</div>
+      <div class="small">Expires: ${new Date(a.expires_at).toLocaleDateString()} • Edits left: ${Math.max(0, 3 - (a.edit_count || 0))}/3</div>
       ${a.status === "rejected" && a.rejection_reason ? `
-        <div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:10px;margin-top:10px">
-          <b>Rejected:</b> ${esc(a.rejection_reason)}<br>
-          Tap Edit Ad, fix this, then save.
-        </div>` : ""}
-      ${a.status === "pending" ? `
-        <div style="background:#FFF7ED;color:#9A3412;padding:10px;border-radius:10px;margin-top:10px">
-          Waiting for admin approval.
+        <div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:9px;margin-top:8px">
+          <b>Rejected:</b> ${esc(a.rejection_reason)}<br>Tap Edit Ad, fix this, then save.
         </div>` : ""}
       <div class="ad-actions">
         <a class="btn orange" href="edit.html?id=${a.id}">Edit Ad</a>
         <button type="button" class="btn blue" data-sold="${a.id}">Mark Sold</button>
         <button type="button" class="btn red" data-del="${a.id}">Delete</button>
       </div>
-    </div>`).join("")
-    : `<p class="small">No ads yet. Tap Post New Ad.</p>`;
+    </div>`).join("") : `<p class="small">No ads yet. Tap Post New Ad.</p>`;
 
   $("myAds").querySelectorAll("[data-sold]").forEach(btn =>
     btn.onclick = async () => {
-      const { error } = await client.from("listings")
-        .update({ status:"sold" }).eq("id", btn.dataset.sold);
+      const { error } = await client.from("listings").update({ status:"sold" }).eq("id", btn.dataset.sold);
       if (error) return show(error.message);
-      show("Marked as sold.", "ok");
-      loadMyAds();
+      show("Marked as sold.", "ok"); loadMyAds();
     });
-
   $("myAds").querySelectorAll("[data-del]").forEach(btn =>
     btn.onclick = async () => {
       if (!confirm("Delete this ad permanently?")) return;
-      const { error } = await client.from("listings")
-        .delete().eq("id", btn.dataset.del);
+      const { error } = await client.from("listings").delete().eq("id", btn.dataset.del);
       if (error) return show(error.message);
-      show("Ad deleted.", "ok");
-      loadMyAds();
+      show("Ad deleted.", "ok"); loadMyAds();
     });
 }
-
 init();
 </script>
 </body>
