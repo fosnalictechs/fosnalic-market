@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account | Fosnalic Market</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--p:#2A4B7C;--s:#FF6B35;--g:#00A651;--r:#DC2626;--bg:#F4F6F9;--b:#E2E8F0}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:var(--bg);color:#1F2937;padding-bottom:82px}
+header{background:var(--p);color:#fff;padding:14px 16px}
+header a{color:#fff;text-decoration:none;font-weight:900}header span{color:var(--s)}
+.wrap{max-width:900px;margin:auto;padding:16px}
+.card{background:#fff;border:1px solid var(--b);border-radius:16px;padding:18px;margin-bottom:14px}
+h1{font-size:1.4rem;margin-bottom:6px}.sub{color:#718096;margin-bottom:16px;font-size:.92rem}
+label{display:block;font-weight:700;font-size:.88rem;margin:12px 0 6px}
+input,textarea{width:100%;padding:12px;border:1px solid var(--b);border-radius:10px;font-size:1rem}
+textarea{min-height:90px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{padding:11px 16px;border:0;border-radius:10px;font-weight:900;cursor:pointer;color:#fff}
+.btn.blue{background:var(--p);width:100%;margin-top:14px}
+.btn.ghost{background:#fff;color:var(--p);border:1px solid var(--p);width:100%;margin-top:10px}
+.btn.green{background:var(--g);flex:1}
+.btn.orange{background:var(--s);flex:1}
+.btn.red{background:var(--r);flex:1}
+.btn.grey{background:#EEF2F7;color:#1F2937}
+.msg{display:none;padding:12px;border-radius:10px;margin-bottom:14px}
+.msg.err{display:block;background:#FEE2E2;color:#991B1B}
+.msg.ok{display:block;background:#DCFCE7;color:#166534}
+.ad{display:flex;gap:14px}
+.ad img{width:120px;height:120px;object-fit:cover;border-radius:12px;background:#ddd;flex-shrink:0}
+.price{color:var(--g);font-weight:900}
+.meta{color:#718096;font-size:.85rem;margin:4px 0}
+.badge{display:inline-block;font-size:.68rem;font-weight:900;padding:3px 9px;border-radius:20px;background:#FFF7ED;color:var(--s)}
+.badge.approved{background:#DCFCE7;color:#166534}
+.badge.rejected{background:#FEE2E2;color:#991B1B}
+.badge.sold{background:#E0E7FF;color:#3730A3}
+.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.empty{text-align:center;padding:40px;color:#718096}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;z-index:50}
+.bottom a{flex:1;text-align:center;padding:9px 2px;font-size:.68rem;font-weight:700;color:#64748B;text-decoration:none}
+.bottom i{display:block;font-size:1.15rem;margin-bottom:3px}.bottom .sell{color:var(--g)}
+@media(max-width:560px){.row{grid-template-columns:1fr}.ad{flex-direction:column}.ad img{width:100%;height:190px}}
+</style>
+</head>
+<body>
+<header><a href="index.html">← FOSNALIC <span>MARKET</span></a></header>
+
+<div class="wrap">
+<h1>My Account</h1>
+<p class="sub">Your profile and your ads.</p>
+<div class="msg" id="msg"></div>
+
+<section class="card" id="authCard">
+  <label>Full name (new account only)</label>
+  <input id="name" autocomplete="name" placeholder="Your name">
+  <label>Email</label>
+  <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+  <label>Password</label>
+  <input id="password" type="password" autocomplete="current-password" placeholder="Password">
+  <button class="btn blue" id="loginBtn">Log In</button>
+  <button class="btn ghost" id="signupBtn">Create Account</button>
+</section>
+
+<section id="panel" style="display:none">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+      <div><b id="who"></b><div class="meta" id="whoEmail"></div></div>
+      <button class="btn grey" id="logoutBtn">Sign Out</button>
+    </div>
+    <div class="row">
+      <div><label>Phone</label><input id="phone" placeholder="07XXXXXXXX"></div>
+      <div><label>WhatsApp</label><input id="whatsapp" placeholder="07XXXXXXXX"></div>
+    </div>
+    <div class="row">
+      <div><label>District</label><input id="district" placeholder="Jinja"></div>
+      <div><label>Town / Area</label><input id="city" placeholder="Bugembe"></div>
+    </div>
+    <label>About you / your shop</label>
+    <textarea id="bio" placeholder="Tell buyers about your shop..."></textarea>
+    <button class="btn blue" id="saveProfileBtn">Save Profile</button>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:20px 0 12px">
+    <h2>My Ads</h2>
+    <a href="post.html" class="btn green" style="text-decoration:none">+ Post Ad</a>
+  </div>
+  <div id="list"><div class="card empty">Loading your ads...</div></div>
+</section>
+</div>
+
+<nav class="bottom">
+<a href="index.html"><i class="fas fa-house"></i>Home</a>
+<a href="index.html"><i class="fas fa-magnifying-glass"></i>Search</a>
+<a class="sell" href="post.html"><i class="fas fa-circle-plus"></i>Sell</a>
+<a href="#" onclick="alert('Chat coming next');return false"><i class="fas fa-comments"></i>Chats</a>
+<a href="account.html"><i class="fas fa-user"></i>Account</a>
+</nav>
+
+<script>
+const SUPABASE_URL = "https://lqqbvzttjstchkjfajwj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_OD5wXFcYixFPoaQuRXcMoA_DIBcjRM7";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let user = null;
+const $ = id => document.getElementById(id);
+const fmt = n => n == null ? "Price on request" : "UGX " + Number(n).toLocaleString();
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function show(text, ok=false){
+  msg.textContent = text;
+  msg.className = "msg " + (ok ? "ok" : "err");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+async function refreshUser(){
+  const { data } = await client.auth.getSession();
+  user = data.session?.user || null;
+  authCard.style.display = user ? "none" : "block";
+  panel.style.display = user ? "block" : "none";
+  if (!user) return;
+  who.textContent = "👋 " + (user.user_metadata?.full_name || "Seller");
+  whoEmail.textContent = user.email;
+  const { data: p } = await client.from("profiles")
+    .select("phone,whatsapp,district,city,bio").eq("id", user.id).single();
+  if (p){
+    phone.value = p.phone || ""; whatsapp.value = p.whatsapp || "";
+    district.value = p.district || ""; city.value = p.city || "";
+    bio.value = p.bio || "";
+  }
+  loadMyAds();
+}
+
+loginBtn.onclick = async () => {
+  const { error } = await client.auth.signInWithPassword({
+    email: email.value.trim(), password: password.value });
+  if (error) return show(error.message);
+  show("Logged in.", true); refreshUser();
+};
+signupBtn.onclick = async () => {
+  if (!name.value.trim()) return show("Enter your full name.");
+  const { data, error } = await client.auth.signUp({
+    email: email.value.trim(), password: password.value,
+    options:{ data:{ full_name:name.value.trim() } } });
+  if (error) return show(error.message);
+  if (!data.session) return show("Account created. Verify email, then log in.", true);
+  refreshUser();
+};
+logoutBtn.onclick = async () => { await client.auth.signOut(); refreshUser(); };
+
+saveProfileBtn.onclick = async () => {
+  const { error } = await client.from("profiles").update({
+    phone: phone.value.trim(), whatsapp: whatsapp.value.trim(),
+    district: district.value.trim(), city: city.value.trim(),
+    bio: bio.value.trim()
+  }).eq("id", user.id);
+  if (error) return show(error.message);
+  show("✅ Profile saved.", true);
+};
+
+async function loadMyAds(){
+  const { data, error } = await client.from("listings")
+    .select("id,title,description,price,district,city,status,rejection_reason,created_at,categories(name),listing_images(storage_path,sort_order)")
+    .eq("seller_id", user.id)
+    .order("created_at", { ascending:false });
+  if (error) return show(error.message);
+  if (!data.length){
+    list.innerHTML = `<div class="card empty">You have no ads yet.<br><br>
+      <a href="post.html" style="color:var(--g);font-weight:900">Post your first ad</a></div>`;
+    return;
+  }
+  list.innerHTML = data.map(a => {
+    const imgs = (a.listing_images||[]).sort((x,y)=>x.sort_order-y.sort_order);
+    const img = imgs.length
+      ? client.storage.from("listing-images").getPublicUrl(imgs[0].storage_path).data.publicUrl
+      : "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=70";
+    return `<article class="card">
+      <div class="ad">
+        <img src="${esc(img)}" alt="">
+        <div>
+          <span class="badge ${esc(a.status)}">${esc(a.status.toUpperCase())}</span>
+          <div class="price">${fmt(a.price)}</div>
+          <h3>${esc(a.title)}</h3>
+          <p class="meta">${esc(a.categories?.name||"Other")} • ${esc(a.city||"")}, ${esc(a.district||"")}</p>
+          ${a.status==="rejected" && a.rejection_reason
+            ? `<p class="meta" style="color:#991B1B">Reason: ${esc(a.rejection_reason)}</p>` : ""}
+          <p class="meta">${new Date(a.created_at).toLocaleDateString()}</p>
+        </div>
+      </div>
+      <div class="actions">
+        ${a.status==="approved"
+          ? `<button class="btn green" data-sold="${a.id}">Mark Sold</button>` : ""}
+        <button class="btn orange" data-edit="${a.id}">Edit Price</button>
+        <button class="btn red" data-del="${a.id}">Delete</button>
+      </div>
+    </article>`;
+  }).join("");
+
+  list.querySelectorAll("[data-sold]").forEach(b => b.onclick = async () => {
+    const { error } = await client.rpc("seller_mark_sold", { target_listing:b.dataset.sold });
+    if (error) return show(error.message);
+    show("Marked as sold.", true); loadMyAds();
+  });
+
+  list.querySelectorAll("[data-edit]").forEach(b => b.onclick = async () => {
+    const price = prompt("New price in UGX:");
+    if (price === null) return;
+    const { error } = await client.from("listings")
+      .update({ price:Number(price) }).eq("id", b.dataset.edit);
+    if (error) return show(error.message);
+    show("Price updated. Approved ads go back to pending for re-approval.", true);
+    loadMyAds();
+  });
+
+  list.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    if (!confirm("Delete this ad permanently?")) return;
+    const { error } = await client.from("listings")
+      .delete().eq("id", b.dataset.del);
+    if (error) return show(error.message);
+    show("Ad deleted.", true); loadMyAds();
+  });
+}
+
+client.auth.onAuthStateChange(() => refreshUser());
+refreshUser();
+</script>
+</body>
+</html>
