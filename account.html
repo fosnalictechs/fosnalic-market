@@ -210,7 +210,7 @@ $("logoutBtn").onclick = async () => {
 
 async function loadMyAds(){
   const { data, error } = await client.from("listings")
-    .select("id,title,price,status,expires_at,created_at")
+    .select("id,title,price,status,expires_at,created_at,edit_count,rejection_reason")
     .eq("seller_id", user.id)
     .order("created_at", { ascending:false });
   if (error) return show(error.message);
@@ -220,6 +220,16 @@ async function loadMyAds(){
       <div class="price">${fmt(a.price)}</div>
       <b>${esc(a.title)}</b>
       <div class="small">Expires: ${new Date(a.expires_at).toLocaleDateString()}</div>
+      <div class="small">Edits remaining: ${Math.max(0, 3 - (a.edit_count || 0))} / 3</div>
+      ${a.status === "rejected" && a.rejection_reason ? `
+        <div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:10px;margin-top:10px">
+          <b>Rejected:</b> ${esc(a.rejection_reason)}<br>
+          <span>Tap Edit Ad, fix this, then save. It will go back to admin for approval.</span>
+        </div>` : ""}
+      ${a.status === "pending" ? `
+        <div style="background:#FFF7ED;color:#9A3412;padding:10px;border-radius:10px;margin-top:10px">
+          Waiting for admin approval.
+        </div>` : ""}
       <div class="ad-actions">
         <a class="btn orange" href="edit.html?id=${a.id}">Edit Ad</a>
         <button type="button" class="btn blue" data-sold="${a.id}">Mark Sold</button>
