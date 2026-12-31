@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Post Ad | Fosnalic Market</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--p:#2A4B7C;--s:#FF6B35;--g:#00A651;--bg:#F4F6F9;--b:#E2E8F0}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:var(--bg);color:#1F2937;padding-bottom:40px}
+header{background:var(--p);color:#fff;padding:14px 16px}
+header a{color:#fff;text-decoration:none;font-weight:900}
+header span{color:var(--s)}
+.wrap{max-width:720px;margin:auto;padding:16px}
+.card{background:#fff;border:1px solid var(--b);border-radius:16px;padding:20px;margin-bottom:16px}
+h1{font-size:1.45rem;margin-bottom:6px}h2{font-size:1.1rem;margin-bottom:12px}
+p.sub{color:#718096;margin-bottom:16px;font-size:.92rem}
+label{display:block;font-weight:700;font-size:.88rem;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--b);border-radius:10px;font-size:1rem;background:#fff}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{width:100%;padding:14px;border:0;border-radius:11px;font-weight:900;font-size:1rem;cursor:pointer;margin-top:16px}
+.btn.primary{background:var(--g);color:#fff}
+.btn.blue{background:var(--p);color:#fff}
+.btn.ghost{background:#fff;color:var(--p);border:1px solid var(--p)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.msg{display:none;padding:12px;border-radius:10px;margin-bottom:14px;font-size:.92rem}
+.msg.err{display:block;background:#FEE2E2;color:#991B1B}
+.msg.ok{display:block;background:#DCFCE7;color:#166534}
+#previews{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+#previews img{width:92px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--b)}
+.userbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.small{font-size:.82rem;color:#718096}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a href="index.html">← FOSNALIC <span>MARKET</span></a></header>
+
+<div class="wrap">
+<h1>Post Your Ad</h1>
+<p class="sub">Free to post. Your ad goes live after admin approval.</p>
+<div class="msg" id="msg"></div>
+
+<section class="card" id="authCard">
+  <h2>1. Login or Create Account</h2>
+  <label>Full name (new account only)</label>
+  <input id="name" autocomplete="name" placeholder="Your name">
+  <label>Email</label>
+  <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+  <label>Password</label>
+  <input id="password" type="password" autocomplete="current-password" placeholder="Password">
+  <button class="btn blue" id="loginBtn">Log In</button>
+  <button class="btn ghost" id="signupBtn">Create Account</button>
+</section>
+
+<section class="card" id="postCard" style="display:none">
+  <div class="userbar">
+    <div><b id="who"></b><div class="small" id="whoEmail"></div></div>
+    <button class="btn ghost" id="logoutBtn" style="width:auto;margin:0;padding:9px 16px">Sign Out</button>
+  </div>
+
+  <h2 style="margin-top:22px">2. Your Contact</h2>
+  <div class="row">
+    <div><label>Phone number</label><input id="phone" placeholder="07XXXXXXXX"></div>
+    <div><label>WhatsApp number</label><input id="whatsapp" placeholder="07XXXXXXXX"></div>
+  </div>
+
+  <h2 style="margin-top:22px">3. Ad Details</h2>
+  <label>Category</label>
+  <select id="category"><option value="">Loading categories...</option></select>
+  <div id="dynamicFields"></div>
+
+  <label>Title</label>
+  <input id="title" maxlength="120" placeholder="e.g. Samsung Galaxy A15 128GB">
+  <label>Description</label>
+  <textarea id="description" placeholder="Condition, features, reason for selling..."></textarea>
+
+  <div class="row">
+    <div><label>Price (UGX)</label><input id="price" type="number" min="0" placeholder="e.g. 520000"></div>
+    <div><label>Condition</label>
+      <select id="condition">
+        <option value="">Select</option><option value="new">New</option>
+        <option value="used">Used</option><option value="refurbished">Refurbished</option>
+      </select>
+    </div>
+  </div>
+  <label style="font-weight:500"><input type="checkbox" id="negotiable" checked style="width:auto"> Price is negotiable</label>
+
+  <div class="row">
+    <div><label>District</label>
+      <select id="district">
+        <option>Kampala</option><option>Jinja</option><option>Wakiso</option>
+        <option>Mbarara</option><option>Gulu</option><option>Mbale</option><option>Other</option>
+      </select>
+    </div>
+    <div><label>Town / Area</label><input id="city" placeholder="e.g. Bugembe"></div>
+  </div>
+
+  <label>Photos (up to 6)</label>
+  <input id="photos" type="file" accept="image/*" multiple>
+  <div id="previews"></div>
+  <p class="small">Photos are compressed automatically to save data.</p>
+
+  <button class="btn primary" id="submitBtn">Submit Ad for Approval</button>
+</section>
+</div>
+
+<script>
+const SUPABASE_URL = "https://lqqbvzttjstchkjfajwj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_OD5wXFcYixFPoaQuRXcMoA_DIBcjRM7";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let user = null;
+let fields = [];
+
+const $ = id => document.getElementById(id);
+function show(text, ok=false){
+  msg.textContent = text;
+  msg.className = "msg " + (ok ? "ok" : "err");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+async function refreshUser(){
+  const { data } = await client.auth.getSession();
+  user = data.session?.user || null;
+  authCard.style.display = user ? "none" : "block";
+  postCard.style.display = user ? "block" : "none";
+  if (!user) return;
+  who.textContent = "👋 " + (user.user_metadata?.full_name || "Seller");
+  whoEmail.textContent = user.email;
+  const { data: profile } = await client.from("profiles")
+    .select("phone,whatsapp,district,city").eq("id", user.id).single();
+  if (profile){
+    phone.value = profile.phone || "";
+    whatsapp.value = profile.whatsapp || "";
+    if (profile.district) district.value = profile.district;
+    city.value = profile.city || "";
+  }
+  loadCategories();
+}
+
+loginBtn.onclick = async () => {
+  const { error } = await client.auth.signInWithPassword({
+    email: email.value.trim(), password: password.value });
+  if (error) return show(error.message);
+  show("Logged in. Now post your ad.", true); refreshUser();
+};
+
+signupBtn.onclick = async () => {
+  if (!name.value.trim()) return show("Enter your full name.");
+  const { data, error } = await client.auth.signUp({
+    email: email.value.trim(), password: password.value,
+    options: { data: { full_name: name.value.trim() } } });
+  if (error) return show(error.message);
+  if (!data.session) return show("Account created. Check your email to verify, then log in.", true);
+  show("Account created. Now post your ad.", true); refreshUser();
+};
+
+logoutBtn.onclick = async () => { await client.auth.signOut(); refreshUser(); };
+
+async function loadCategories(){
+  const { data, error } = await client.from("categories")
+    .select("id,name").eq("is_active", true)
+    .is("parent_id", null).order("sort_order");
+  if (error) return show(error.message);
+  category.innerHTML = '<option value="">Select category</option>' +
+    data.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+}
+
+category.onchange = async () => {
+  dynamicFields.innerHTML = ""; fields = [];
+  if (!category.value) return;
+  const { data } = await client.from("category_fields")
+    .select("*").eq("category_id", category.value).order("sort_order");
+  fields = data || [];
+  dynamicFields.innerHTML = fields.map(f => {
+    const req = f.required ? " *" : "";
+    if (f.field_type === "select")
+      return `<label>${f.label}${req}</label>
+        <select data-key="${f.key}">
+          <option value="">Select</option>
+          ${(f.options||[]).map(o=>`<option>${o}</option>`).join("")}
+        </select>`;
+    if (f.field_type === "boolean")
+      return `<label>${f.label}${req}</label>
+        <select data-key="${f.key}">
+          <option value="">Select</option><option value="true">Yes</option>
+          <option value="false">No</option></select>`;
+    return `<label>${f.label}${req}</label>
+      <input data-key="${f.key}" type="${f.field_type==="number"?"number":"text"}">`;
+  }).join("");
+};
+
+photos.onchange = () => {
+  previews.innerHTML = [...photos.files].slice(0,6).map(f =>
+    `<img src="${URL.createObjectURL(f)}" alt="">`).join("");
+};
+
+function compress(file){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(b => b ? resolve(b) : reject(new Error("Photo compression failed")),
+        "image/webp", 0.78);
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+submitBtn.onclick = async () => {
+  try {
+    if (!user) return show("Log in first.");
+    if (!category.value) return show("Select a category.");
+    if (title.value.trim().length < 3) return show("Enter a proper title.");
+    if (!phone.value.trim() && !whatsapp.value.trim())
+      return show("Enter phone or WhatsApp number so buyers can reach you.");
+
+    const attributes = {};
+    for (const f of fields){
+      const el = dynamicFields.querySelector(`[data-key="${f.key}"]`);
+      const v = el?.value.trim();
+      if (f.required && !v) return show("Fill required field: " + f.label);
+      if (v) attributes[f.key] =
+        f.field_type === "number" ? Number(v) :
+        f.field_type === "boolean" ? v === "true" : v;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Submitting...";
+
+    const { error: profileError } = await client.from("profiles")
+      .update({ phone: phone.value.trim(), whatsapp: whatsapp.value.trim(),
+                district: district.value, city: city.value.trim() })
+      .eq("id", user.id);
+    if (profileError) throw profileError;
+
+    const { data: listing, error } = await client.from("listings")
+      .insert({
+        seller_id: user.id,
+        category_id: Number(category.value),
+        title: title.value.trim(),
+        description: description.value.trim(),
+        price: price.value ? Number(price.value) : null,
+        negotiable: negotiable.checked,
+        condition: condition.value || null,
+        district: district.value,
+        city: city.value.trim(),
+        attributes
+      })
+      .select("id").single();
+    if (error) throw error;
+
+    const files = [...photos.files].slice(0,6);
+    for (let i = 0; i < files.length; i++){
+      const blob = await compress(files[i]);
+      const path = `${user.id}/${listing.id}/${Date.now()}-${i}.webp`;
+      const { error: upError } = await client.storage
+        .from("listing-images").upload(path, blob, { contentType:"image/webp" });
+      if (upError) throw upError;
+      const { error: imgError } = await client.from("listing_images")
+        .insert({ listing_id: listing.id, storage_path: path, sort_order: i });
+      if (imgError) throw imgError;
+    }
+
+    show("✅ Ad submitted! It is pending admin approval. Once approved, it will appear on the homepage.", true);
+    title.value = ""; description.value = ""; price.value = "";
+    photos.value = ""; previews.innerHTML = "";
+  } catch (e) {
+    show(e.message || "Something failed. Try again.");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Submit Ad for Approval";
+  }
+};
+
+client.auth.onAuthStateChange(() => refreshUser());
+refreshUser();
+</script>
+</body>
+</html>
