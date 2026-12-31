@@ -9,7 +9,7 @@
 <style>
 :root{--p:#2A4B7C;--s:#FF6B35;--g:#00A651;--bg:#F4F6F9;--b:#E2E8F0}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
-body{background:var(--bg);color:#1F2937;padding-bottom:90px}
+body{background:var(--bg);color:#1F2937;padding-bottom:96px}
 header{background:var(--p);color:#fff;padding:14px 16px}
 header a{color:#fff;text-decoration:none;font-weight:900}header span{color:var(--s)}
 .wrap{max-width:720px;margin:auto;padding:16px}
@@ -32,7 +32,7 @@ textarea{min-height:120px;resize:vertical}
 .bottom-nav a{flex:1;text-align:center;padding:9px 2px;color:#475569;text-decoration:none;font-size:.72rem;font-weight:700}
 .bottom-nav i{display:block;font-size:1.15rem;margin-bottom:2px}
 .bottom-nav a.active{color:var(--s)}
-.powered{position:fixed;right:10px;bottom:74px;background:#12263F;color:#fff;font-size:.68rem;font-weight:800;padding:7px 10px;border-radius:20px;z-index:49;opacity:.92}
+.powered{position:fixed;right:10px;bottom:64px;background:#12263F;color:#fff;font-size:.68rem;font-weight:800;padding:7px 10px;border-radius:20px;z-index:49;opacity:.92;pointer-events:none}
 .powered span{color:var(--s)}
 </style>
 </head>
@@ -43,7 +43,7 @@ textarea{min-height:120px;resize:vertical}
   <div class="msg" id="msg"></div>
   <section class="card">
     <h1>Post New Ad</h1>
-    <p class="small">Free ad, admin approves before it appears. Maximum 5 active ads per account.</p>
+    <p class="small" id="subNote">Free ad, admin approves before it appears. Maximum 5 active ads per account.</p>
 
     <label>Photos (maximum 6, first photo is main)</label>
     <input id="photos" type="file" accept="image/*" multiple>
@@ -121,7 +121,7 @@ textarea{min-height:120px;resize:vertical}
       <option value="Kween"><option value="Bukwo"><option value="Butaleja">
       <option value="Kibuku"><option value="Butebo"><option value="Namayingo">
       <option value="Rubanda"><option value="Rukiga"><option value="Kisoro">
-      <option value="Kanungu"><option value="Kiryandongo">
+      <option value="Kanungu">
     </datalist>
 
     <label>Town / Area *</label>
@@ -139,14 +139,13 @@ textarea{min-height:120px;resize:vertical}
     <input id="deliveryFee" type="number" min="0" placeholder="Example: 5000">
 
     <label>Description *</label>
-    <textarea id="description"
-      placeholder="Explain condition, features, faults if any, warranty, delivery areas..."></textarea>
+    <textarea id="description" placeholder="Explain condition, features, faults if any, warranty, delivery areas..."></textarea>
 
     <button type="button" class="btn" id="submitBtn">Submit Ad for Approval</button>
   </section>
 </div>
 
-<div class="powered">Powered by <span>Fosnalic AI</span></div>
+<div class="powered">Powered by <span>Fosnalic Techs</span></div>
 <nav class="bottom-nav">
   <a href="index.html"><i class="fa-solid fa-house"></i>Home</a>
   <a href="index.html#search"><i class="fa-solid fa-magnifying-glass"></i>Search</a>
@@ -160,7 +159,9 @@ const SUPABASE_URL = "https://lqqbvzttjstchkjfajwj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_OD5wXFcYixFPoaQuRXcMoA_DIBcjRM7";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
+const MAX_FREE_ADS = 5;
 let user = null;
+let isAdmin = false;
 
 function show(text, type="err"){
   $("msg").textContent = text;
@@ -175,12 +176,34 @@ async function init(){
     show("Log in first before posting an ad.");
     $("submitBtn").textContent = "Log In to Post";
     $("submitBtn").onclick = () => location.href = "account.html";
+    return;
   }
+
+  const { data: profile } = await client.from("profiles")
+    .select("role").eq("id", user.id).maybeSingle();
+  isAdmin = profile?.role === "admin";
+
+  if (isAdmin) {
+    $("subNote").textContent = "Admin mode: your ad publishes immediately without approval and has no posting limit.";
+    $("submitBtn").textContent = "Publish Ad Now (Admin)";
+  } else {
+    const { count } = await client.from("listings")
+      .select("id", { count:"exact", head:true })
+      .eq("seller_id", user.id)
+      .in("status", ["pending", "approved"]);
+    const activeCount = count || 0;
+    if (activeCount >= MAX_FREE_ADS) {
+      show(`Limit reached: You have ${activeCount}/${MAX_FREE_ADS} active ads. Delete or mark one sold in My Account to post again.`);
+      $("submitBtn").disabled = true;
+      $("submitBtn").textContent = `Posting Limit Reached (${activeCount}/${MAX_FREE_ADS})`;
+    }
+  }
+
   const { data: cats, error } = await client.from("categories")
     .select("id,name").order("name");
   if (error) return show(error.message);
   $("category").innerHTML = `<option value="">Choose category</option>` +
-    cats.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+    (cats || []).map(c => `<option value="${c.id}">${c.name}</option>`).join("");
 }
 
 $("contactForPrice").onchange = () => {
@@ -251,14 +274,13 @@ $("submitBtn").onclick = async () => {
         district,
         city,
         delivery_option: $("deliveryOption").value,
-        delivery_fee: $("deliveryFee").value
-          ? Number($("deliveryFee").value) : null,
+        delivery_fee: $("deliveryFee").value ? Number($("deliveryFee").value) : null,
         attributes: {
           brand: $("brand").value.trim() || null,
           model: $("model").value.trim() || null,
           negotiable: $("negotiable").checked
         },
-        status: "pending",
+        status: isAdmin ? "approved" : "pending",
         expires_at: new Date(Date.now() + 30*24*60*60*1000).toISOString()
       })
       .select("id").single();
@@ -270,23 +292,23 @@ $("submitBtn").onclick = async () => {
       const blob = await compress(files[i]);
       const path = `${user.id}/${listingId}/${i}-${Date.now()}.jpg`;
       const { error: upErr } = await client.storage
-        .from("listing-images")
-        .upload(path, blob, { contentType:"image/jpeg" });
+        .from("listing-images").upload(path, blob, { contentType:"image/jpeg" });
       if (upErr) throw upErr;
       const { error: imgErr } = await client.from("listing_images")
         .insert({ listing_id: listingId, storage_path: path, sort_order: i });
       if (imgErr) throw imgErr;
     }
 
-    show("✅ Ad submitted. Admin will approve it, then it appears on homepage.", "ok");
+    show(isAdmin
+      ? "✅ Ad published immediately on homepage."
+      : "✅ Ad submitted. Admin will approve it, then it appears on homepage.", "ok");
     $("submitBtn").textContent = "Submitted ✓";
     setTimeout(() => location.href = "account.html", 1500);
   } catch (e) {
-    if (listingId)
-      await client.from("listings").delete().eq("id", listingId);
+    if (listingId) await client.from("listings").delete().eq("id", listingId);
     show(e.message || "Ad could not be submitted.");
     $("submitBtn").disabled = false;
-    $("submitBtn").textContent = "Submit Ad for Approval";
+    $("submitBtn").textContent = isAdmin ? "Publish Ad Now (Admin)" : "Submit Ad for Approval";
   }
 };
 
