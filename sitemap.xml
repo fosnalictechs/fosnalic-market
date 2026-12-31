@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+
+  <url>
+       <loc>https://market.fosnalictechs.dpdns.org/</loc>
+       <lastmod>2026-12-31T15:37:47+00:00</lastmod>
+       <priority>1.0000</priority>
+  </url>
+  <url>
+       <loc>https://market.fosnalictechs.dpdns.org/index.html</loc>
+       <lastmod>2026-12-31T15:37:47+00:00</lastmod>
+       <priority>0.8000</priority>
+  </url>
+  <url>
+       <loc>https://market.fosnalictechs.dpdns.org/account.html</loc>
+       <lastmod>2026-12-31T15:37:47+00:00</lastmod>
+       <priority>0.8000</priority>
+  </url>
+  <url>
+       <loc>https://market.fosnalictechs.dpdns.org/chat.html</loc>
+       <lastmod>2026-12-31T15:37:47+00:00</lastmod>
+       <priority>0.8000</priority>
+  </url>
+  <url>
+       <loc>https://market.fosnalictechs.dpdns.org/post.html</loc>
+       <lastmod>2026-12-31T15:37:48+00:00</lastmod>
+       <priority>0.8000</priority>
+  </url>
+  <url>
+       <loc>https://market.fosnalictechs.dpdns.org/privacy.html</loc>
+       <lastmod>2026-12-31T15:37:48+00:00</lastmod>
+       <priority>0.8000</priority>
+  </url>
+  <url>
+       <loc>https://market.fosnalictechs.dpdns.org/admin.html</loc>
+       <lastmod>2026-12-31T15:37:48+00:00</lastmod>
+       <priority>0.8000</priority>
+  </url>
+</urlset>
