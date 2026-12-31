@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--p:#2A4B7C;--s:#FF6B35;--g:#00A651;--bg:#F4F6F9;--t:#1F2937;--b:#E2E8F0}
+:root{--p:#2A4B7C;--s:#FF6B35;--g:#00A651;--r:#DC2626;--bg:#F4F6F9;--t:#1F2937;--b:#E2E8F0}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
-body{background:var(--bg);color:var(--t);padding-bottom:72px}
+body{background:var(--bg);color:var(--t);padding-bottom:96px}
 a{text-decoration:none;color:inherit}
 header{background:var(--p);color:#fff;position:sticky;top:0;z-index:50}
 .top{max-width:1180px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:14px}
@@ -20,15 +20,15 @@ header{background:var(--p);color:#fff;position:sticky;top:0;z-index:50}
 .search button{border:0;background:var(--s);color:#fff;padding:0 18px;font-weight:800;cursor:pointer}
 .post-btn{background:var(--g);color:#fff;padding:11px 18px;border-radius:10px;font-weight:900;white-space:nowrap}
 .wrap{max-width:1180px;margin:auto;padding:16px}
-.hero{background:linear-gradient(135deg,var(--p),#12263F);color:#fff;border-radius:16px;padding:28px 22px;margin-bottom:18px}
-.hero h1{font-size:1.9rem;line-height:1.15;margin-bottom:8px}.hero p{opacity:.85}
-.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px;margin-bottom:22px}
-.cat{background:#fff;border:1px solid var(--b);border-radius:14px;padding:16px 8px;text-align:center;cursor:pointer;font-size:.82rem;font-weight:700}
-.cat i{display:block;font-size:1.45rem;color:var(--p);margin-bottom:8px}
+.hero{background:linear-gradient(135deg,var(--p),#12263F);color:#fff;border-radius:16px;padding:26px 22px;margin-bottom:18px}
+.hero h1{font-size:1.85rem;line-height:1.15;margin-bottom:8px}.hero p{opacity:.85}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px;margin-bottom:20px}
+.cat{background:#fff;border:1px solid var(--b);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer;font-size:.82rem;font-weight:700}
+.cat i{display:block;font-size:1.4rem;color:var(--p);margin-bottom:6px}
 .cat.active{border-color:var(--s);color:var(--s)}.cat.active i{color:var(--s)}
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .filters select{padding:10px;border:1px solid var(--b);border-radius:10px;background:#fff}
-h2{margin:6px 0 14px;font-size:1.35rem}
+h2{margin:6px 0 14px;font-size:1.3rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}
 .card{background:#fff;border:1px solid var(--b);border-radius:14px;overflow:hidden;cursor:pointer;position:relative}
 .card img{width:100%;height:135px;object-fit:cover;display:block;background:#ddd}
@@ -36,15 +36,24 @@ h2{margin:6px 0 14px;font-size:1.35rem}
 .card-body{padding:11px}.price{color:var(--g);font-weight:900}
 .title{font-weight:650;font-size:.92rem;margin:3px 0;line-height:1.3}
 .meta{color:#718096;font-size:.78rem}
-.badge{display:inline-block;background:#FFF1E8;color:var(--s);font-size:.65rem;font-weight:900;padding:3px 8px;border-radius:20px;margin-bottom:5px}
-.empty{grid-column:1/-1;text-align:center;padding:45px;color:#718096;background:#fff;border-radius:14px}
+.badge{display:inline-block;font-size:.65rem;font-weight:900;padding:3px 8px;border-radius:20px;margin-bottom:5px;background:#FFF1E8;color:var(--s)}
+.badge.diamond{background:#E0F2FE;color:#0284C7}
+.badge.gold{background:#FEF3C7;color:#B45309}
+.badge.star{background:#DCFCE7;color:#15803D}
+.empty{grid-column:1/-1;text-align:center;padding:40px;color:#718096;background:#fff;border-radius:14px}
+.related-strip{margin-top:20px;padding:14px;background:#fff;border:1px solid var(--b);border-radius:14px}
+.related-strip h3{font-size:.95rem;margin-bottom:10px}
+.related-chips{display:flex;gap:8px;flex-wrap:wrap}
+.related-chips button{padding:8px 12px;border:1px solid var(--b);background:#F8FAFC;border-radius:20px;font-weight:700;cursor:pointer}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;z-index:50}
 .bottom a{flex:1;text-align:center;padding:9px 2px;font-size:.68rem;font-weight:700;color:#64748B}
 .bottom i{display:block;font-size:1.15rem;margin-bottom:3px}.bottom .sell{color:var(--g)}
+.powered{position:fixed;right:10px;bottom:64px;background:#12263F;color:#fff;font-size:.68rem;font-weight:800;padding:7px 10px;border-radius:20px;z-index:49;opacity:.92;pointer-events:none}
+.powered span{color:var(--s)}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99;align-items:center;justify-content:center;padding:12px}
 .modal-box{background:#fff;border-radius:16px;max-width:560px;width:100%;overflow:hidden;max-height:94vh;overflow-y:auto}
 .gallery{position:relative;background:#111}
-.gallery img.main{width:100%;height:320px;object-fit:contain;display:block;background:#111}
+.gallery img.main{width:100%;height:310px;object-fit:contain;display:block;background:#111}
 .arrow{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:1.2rem;font-weight:900;cursor:pointer}
 .arrow.prev{left:10px}.arrow.next{right:10px}
 .counter{position:absolute;bottom:10px;right:12px;background:rgba(0,0,0,.65);color:#fff;font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:20px}
@@ -52,12 +61,14 @@ h2{margin:6px 0 14px;font-size:1.35rem}
 .thumbs img{width:64px;height:64px;object-fit:cover;border-radius:9px;cursor:pointer;border:3px solid transparent;flex-shrink:0}
 .thumbs img.active{border-color:var(--s)}
 .modal-body{padding:6px 18px 18px}
-.btn{display:block;text-align:center;padding:13px;border-radius:11px;font-weight:900;margin-top:12px;color:#fff}
-.btn.wa{background:#25D366}.btn.call{background:var(--p)}.btn.chat{background:var(--s)}
+.btn{display:block;text-align:center;padding:13px;border-radius:11px;font-weight:900;margin-top:10px;color:#fff;border:0;width:100%;cursor:pointer}
+.btn.wa{background:#25D366}.btn.call{background:var(--p)}.btn.chat{background:var(--s)}.btn.rep{background:var(--r)}
 .close{float:right;background:#EEF2F7;border:0;width:34px;height:34px;border-radius:50%;cursor:pointer}
-footer{text-align:center;color:#718096;padding:28px 16px;font-size:.85rem}
+.report-box{margin-top:14px;padding-top:12px;border-top:1px solid var(--b)}
+.report-box select{width:100%;padding:10px;border:1px solid var(--b);border-radius:9px;margin-top:6px;background:#fff}
+footer{text-align:center;color:#718096;padding:24px 16px;font-size:.85rem}
 @media(max-width:640px){.post-btn{display:none}.logo{font-size:1.05rem}.hero h1{font-size:1.45rem}
-.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card img{height:115px}.gallery img.main{height:260px}}
+.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card img{height:115px}.gallery img.main{height:250px}}
 </style>
 </head>
 <body>
@@ -82,21 +93,24 @@ footer{text-align:center;color:#718096;padding:28px 16px;font-size:.85rem}
   <div class="filters">
     <select id="district" onchange="render()">
       <option value="">All Districts</option>
-      <option>Kampala</option><option>Jinja</option><option>Wakiso</option>
-      <option>Mbarara</option><option>Gulu</option><option>Mbale</option>
     </select>
     <select id="sort" onchange="render()">
-      <option value="new">Newest first</option>
+      <option value="new">Newest first (Boosted on top)</option>
       <option value="low">Price: Low to High</option>
       <option value="high">Price: High to Low</option>
     </select>
   </div>
   <h2 id="heading">Latest Ads</h2>
   <div class="grid" id="grid"><div class="empty">Loading ads...</div></div>
+  <div class="related-strip" id="relatedStrip" style="display:none">
+    <h3>Related categories</h3>
+    <div class="related-chips" id="relatedChips"></div>
+  </div>
 </div>
 
-<footer>Fosnalic Market<br>Stay safe: meet in a public place, inspect before you pay.</footer>
+<footer>Fosnalic Market • Powered by Fosnalic Techs<br>Stay safe: meet in a public place, inspect before you pay.</footer>
 
+<div class="powered">Powered by <span>Fosnalic Techs</span></div>
 <nav class="bottom">
   <a href="index.html"><i class="fas fa-house"></i>Home</a>
   <a href="#" onclick="document.getElementById('q').focus();return false"><i class="fas fa-magnifying-glass"></i>Search</a>
@@ -119,15 +133,23 @@ footer{text-align:center;color:#718096;padding:28px 16px;font-size:.85rem}
       <div class="price" id="mPrice"></div>
       <h3 id="mTitle"></h3>
       <p class="meta" id="mMeta"></p>
+      <p class="meta" id="mDelivery"></p>
       <p class="meta" id="mSeller"></p>
       <p id="mDesc" style="margin-top:10px"></p>
-      <a class="btn chat" id="mChat" href="chat.html">
-        <i class="fas fa-comments"></i> Chat Seller
-      </a>
-      <a class="btn wa" id="mWa" target="_blank" rel="noopener">
-        <i class="fab fa-whatsapp"></i> WhatsApp Seller
-      </a>
+      <a class="btn chat" id="mChat" href="chat.html"><i class="fas fa-comments"></i> Chat Seller</a>
+      <a class="btn wa" id="mWa" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp Seller</a>
       <a class="btn call" id="mCall" href="#">Show Phone Number</a>
+
+      <div class="report-box">
+        <label style="font-size:.82rem;font-weight:800">Report this ad</label>
+        <select id="reportReason">
+          <option value="scam">Scam / fraud</option>
+          <option value="wrong_price">Wrong price</option>
+          <option value="sold_already">Sold already</option>
+          <option value="offensive">Offensive / prohibited</option>
+        </select>
+        <button type="button" class="btn rep" id="submitReportBtn">Submit Report</button>
+      </div>
       <p class="meta" style="margin-top:12px">Safety tip: Do not pay before seeing the item.</p>
     </div>
   </div>
@@ -139,44 +161,64 @@ const SUPABASE_KEY = "sb_publishable_OD5wXFcYixFPoaQuRXcMoA_DIBcjRM7";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const FALLBACK = "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=70";
 
+const DISTRICTS = [
+  "Kampala","Wakiso","Mukono","Jinja","Mbarara","Gulu","Lira","Mbale","Arua","Fort Portal","Masaka","Hoima",
+  "Soroti","Kabale","Kasese","Mityana","Mpigi","Luwero","Iganga","Tororo","Busia","Kayunga","Rakai","Mubende",
+  "Kiryandongo","Nebbi","Yumbe","Kitgum","Pader","Apac","Dokolo","Kumi","Pallisa","Budaka","Sironko","Kapchorwa",
+  "Rukungiri","Ntungamo","Bushenyi","Ibanda","Kamuli","Bugiri","Mayuge","Namutumba","Kaliro","Buyende","Luuka",
+  "Bukedea","Ngora","Serere","Katakwi","Amuria","Kaberamaido","Kole","Oyam","Amolatar","Alebtong","Otuke","Agago",
+  "Lamwo","Amuru","Nwoya","Omoro","Moyo","Adjumani","Obongi","Maracha","Koboko","Zombo","Pakwach","Buliisa",
+  "Masindi","Kagadi","Kakumiro","Kibaale","Kyegegwa","Kyenjojo","Kamwenge","Kitagwenda","Bundibugyo","Ntoroko",
+  "Bunyangabu","Rubirizi","Mitooma","Sheema","Buhweju","Isingiro","Kiruhura","Kazo","Lyantonde","Sembabule",
+  "Kalungu","Bukomansimbi","Kyotera","Kalangala","Gomba","Butambala","Nakaseke","Nakasongola","Kyankwanzi",
+  "Kiboga","Kassanda","Buikwe","Buvuma","Namisindwa","Manafwa","Bududa","Bulambuli","Kween","Bukwo","Butaleja",
+  "Kibuku","Butebo","Namayingo","Rubanda","Rukiga","Kisoro","Kanungu"
+];
+
+const SYNONYMS = {
+  phone: ["iphone","samsung","tecno","infinix","charger","earphones","case","screen","tablet","mobile"],
+  car: ["vehicle","toyota","subaru","benz","honda","auto","tyre","spare"],
+  house: ["rent","apartment","room","property","land","plot","hostel"],
+  laptop: ["computer","hp","dell","macbook","pc","keyboard","mouse"]
+};
+
+const BOOST_RANK = { diamond: 3, gold: 2, star: 1, none: 0 };
+
 let CATEGORIES = [["All","fa-border-all"]];
 let ADS = [];
 let activeCat = "All";
 let currentAd = null;
 let photoIndex = 0;
 
-const fmt = n => n == null ? "Price on request" : "UGX " + Number(n).toLocaleString();
+const fmt = (n, contact) => (contact || n == null) ? "Contact for price" : "UGX " + Number(n).toLocaleString();
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-const SAMPLE = [
- {id:null,title:"Samsung Galaxy A15 128GB",price:520000,cat:"Phones & Tablets",district:"Kampala",city:"Kampala",badge:"SAMPLE",desc:"Sample ad. Real approved ads will replace samples.",
-  images:["https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=800&q=70",
-          "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=70"]},
- {id:null,title:"Toyota Wish 2012 Automatic",price:24500000,cat:"Vehicles",district:"Jinja",city:"Jinja",badge:"SAMPLE",desc:"Sample ad. Real approved ads will replace samples.",
-  images:["https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=800&q=70"]},
- {id:null,title:"2 Bedroom House for Rent",price:600000,cat:"Property for Rent",district:"Jinja",city:"Bugembe",badge:"SAMPLE",desc:"Sample ad. Real approved ads will replace samples.",
-  images:["https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=70"]},
- {id:null,title:"HP Laptop Core i5 8GB RAM",price:950000,cat:"Computers",district:"Kampala",city:"Kampala",badge:"SAMPLE",desc:"Sample ad. Real approved ads will replace samples.",
-  images:["https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=70"]}
-];
+function activeBadge(row) {
+  const tier = (row.badge_tier || "none").toLowerCase();
+  if (!tier || tier === "none") return "";
+  if (row.badge_expires_at && Date.parse(row.badge_expires_at) <= Date.now()) return "";
+  return tier;
+}
+
+document.getElementById("district").innerHTML =
+  `<option value="">All Districts</option>` +
+  DISTRICTS.map(d => `<option>${esc(d)}</option>`).join("");
 
 async function loadData(){
   const { data: cats } = await client.from("categories")
-    .select("name,icon").eq("is_active", true)
-    .is("parent_id", null).order("sort_order");
+    .select("name,icon").eq("is_active", true).is("parent_id", null).order("sort_order");
   if (cats && cats.length) {
-    CATEGORIES = [["All","fa-border-all"],
-      ...cats.map(c => [c.name, c.icon || "fa-box"])];
+    CATEGORIES = [["All","fa-border-all"], ...cats.map(c => [c.name, c.icon || "fa-box"])];
   }
   const { data, error } = await client.from("listings")
-    .select("id,title,description,price,district,city,boost_type,created_at,categories(name),listing_images(storage_path,sort_order)")
+    .select("id,title,description,price,contact_for_price,district,city,delivery_option,delivery_fee,badge_tier,badge_expires_at,created_at,categories(name),listing_images(storage_path,sort_order)")
     .eq("status", "approved")
     .gt("expires_at", new Date().toISOString())
     .order("created_at", { ascending:false })
-    .limit(60);
+    .limit(100);
   if (error || !data || !data.length) {
-    ADS = SAMPLE;
+    ADS = [];
     render();
     return;
   }
@@ -186,14 +228,25 @@ async function loadData(){
       .map(im => client.storage.from("listing-images")
         .getPublicUrl(im.storage_path).data.publicUrl);
     return {
-      id: a.id, title: a.title, price: a.price, desc: a.description,
-      cat: a.categories?.name || "Other",
+      id: a.id, title: a.title, price: a.price, contact: !!a.contact_for_price,
+      desc: a.description, cat: a.categories?.name || "Other",
       district: a.district || "", city: a.city || a.district || "",
-      badge: a.boost_type !== "none" ? a.boost_type.toUpperCase() : "",
+      deliveryOption: a.delivery_option || "pickup",
+      deliveryFee: a.delivery_fee,
+      badge: activeBadge(a),
+      createdAt: a.created_at,
       images: images.length ? images : [FALLBACK]
     };
   });
   render();
+}
+
+function matchesQuery(ad, query) {
+  if (!query) return true;
+  const hay = (ad.title + " " + ad.cat + " " + ad.district + " " + (ad.desc || "")).toLowerCase();
+  if (hay.includes(query)) return true;
+  const expanded = SYNONYMS[query] || [];
+  return expanded.some(term => hay.includes(term));
 }
 
 function render(){
@@ -208,51 +261,59 @@ function render(){
      </div>`).join("");
   catsEl.querySelectorAll(".cat").forEach(el =>
     el.onclick = () => { activeCat = el.dataset.cat; render(); });
+
   const query = qEl.value.trim().toLowerCase();
   let list = ADS.filter(a =>
     (activeCat === "All" || a.cat === activeCat) &&
     (!districtEl.value || a.district === districtEl.value) &&
-    (!query || (a.title + " " + a.cat + " " + a.district)
-      .toLowerCase().includes(query))
+    matchesQuery(a, query)
   );
-  if (sortEl.value === "low")
-    list = [...list].sort((a,b) => (a.price ?? 1e18) - (b.price ?? 1e18));
-  if (sortEl.value === "high")
-    list = [...list].sort((a,b) => (b.price ?? 0) - (a.price ?? 0));
-  document.getElementById("heading").textContent =
-    activeCat === "All" ? "Latest Ads" : activeCat;
+
+  list = [...list].sort((a,b) => {
+    const rankDiff = (BOOST_RANK[b.badge] || 0) - (BOOST_RANK[a.badge] || 0);
+    if (rankDiff !== 0) return rankDiff;
+    if (sortEl.value === "low") return (a.price ?? 1e18) - (b.price ?? 1e18);
+    if (sortEl.value === "high") return (b.price ?? 0) - (a.price ?? 0);
+    return new Date(b.createdAt) - new Date(a.createdAt);
+  });
+
+  document.getElementById("heading").textContent = activeCat === "All" ? "Latest Ads" : activeCat;
   gridEl.innerHTML = list.length ? list.map(a => `
     <article class="card" data-i="${ADS.indexOf(a)}">
       <img src="${esc(a.images[0])}" alt="${esc(a.title)}" loading="lazy">
-      ${a.images.length > 1
-        ? `<span class="photo-count"><i class="fas fa-camera"></i> ${a.images.length}</span>` : ""}
+      ${a.images.length > 1 ? `<span class="photo-count"><i class="fas fa-camera"></i> ${a.images.length}</span>` : ""}
       <div class="card-body">
-        ${a.badge ? `<span class="badge">${esc(a.badge)}</span>` : ""}
-        <div class="price">${fmt(a.price)}</div>
+        ${a.badge ? `<span class="badge ${esc(a.badge)}">${esc(a.badge.toUpperCase())}</span>` : ""}
+        <div class="price">${fmt(a.price, a.contact)}</div>
         <div class="title">${esc(a.title)}</div>
-        <div class="meta">
-          <i class="fas fa-location-dot"></i> ${esc(a.city)}, ${esc(a.district)}
-        </div>
+        <div class="meta"><i class="fas fa-location-dot"></i> ${esc(a.city)}, ${esc(a.district)}</div>
       </div>
     </article>`).join("")
     : `<div class="empty">No ads found. Try another search.</div>`;
   gridEl.querySelectorAll(".card").forEach(el =>
     el.onclick = () => openAd(Number(el.dataset.i)));
+
+  // Related categories strip when few ads
+  const strip = document.getElementById("relatedStrip");
+  if (list.length < 4 && CATEGORIES.length > 2) {
+    const others = CATEGORIES.filter(([n]) => n !== activeCat && n !== "All").slice(0, 6);
+    document.getElementById("relatedChips").innerHTML = others.map(([n]) =>
+      `<button type="button" onclick="activeCat='${esc(n)}';render();window.scrollTo({top:0,behavior:'smooth'})">${esc(n)}</button>`).join("");
+    strip.style.display = "block";
+  } else {
+    strip.style.display = "none";
+  }
 }
 
 function showPhoto(){
   const images = currentAd.images;
   photoIndex = (photoIndex + images.length) % images.length;
   document.getElementById("mImg").src = images[photoIndex];
-  document.getElementById("counter").textContent =
-    (photoIndex + 1) + " / " + images.length;
-  document.getElementById("prevBtn").style.display =
-    images.length > 1 ? "block" : "none";
-  document.getElementById("nextBtn").style.display =
-    images.length > 1 ? "block" : "none";
+  document.getElementById("counter").textContent = (photoIndex + 1) + " / " + images.length;
+  document.getElementById("prevBtn").style.display = images.length > 1 ? "block" : "none";
+  document.getElementById("nextBtn").style.display = images.length > 1 ? "block" : "none";
   document.getElementById("thumbs").innerHTML = images.map((src,i) =>
-    `<img src="${esc(src)}" class="${i===photoIndex?'active':''}" data-photo="${i}" alt="">`
-  ).join("");
+    `<img src="${esc(src)}" class="${i===photoIndex?'active':''}" data-photo="${i}" alt="">`).join("");
   document.querySelectorAll("#thumbs img").forEach(el =>
     el.onclick = () => { photoIndex = Number(el.dataset.photo); showPhoto(); });
 }
@@ -263,13 +324,9 @@ async function loadSellerContact(ad){
   const wa = document.getElementById("mWa");
   const call = document.getElementById("mCall");
   const seller = document.getElementById("mSeller");
-  wa.href = "#"; call.href = "#";
-  call.textContent = "Show Phone Number";
-  seller.textContent = "";
+  wa.href = "#"; call.href = "#"; call.textContent = "Show Phone Number"; seller.textContent = "";
   if (!ad.id) return;
-  const { data } = await client.rpc("reveal_seller_contact", {
-    target_listing: ad.id
-  });
+  const { data } = await client.rpc("reveal_seller_contact", { target_listing: ad.id });
   const c = data && data[0];
   if (!c) return;
   const clean = n => String(n || "").replace(/\D/g, "").replace(/^0/, "256");
@@ -287,24 +344,41 @@ async function loadSellerContact(ad){
 function openAd(i){
   currentAd = ADS[i];
   photoIndex = 0;
-  document.getElementById("mPrice").textContent = fmt(currentAd.price);
+  document.getElementById("mPrice").textContent = fmt(currentAd.price, currentAd.contact);
   document.getElementById("mTitle").textContent = currentAd.title;
-  document.getElementById("mMeta").textContent =
-    currentAd.cat + " • " + currentAd.city + ", " + currentAd.district;
+  document.getElementById("mMeta").textContent = currentAd.cat + " • " + currentAd.city + ", " + currentAd.district;
+  document.getElementById("mDelivery").textContent =
+    "Delivery: " + currentAd.deliveryOption + (currentAd.deliveryFee ? ` (UGX ${Number(currentAd.deliveryFee).toLocaleString()})` : "");
   document.getElementById("mDesc").textContent = currentAd.desc || "";
-  document.getElementById("mChat").href = currentAd.id
-    ? "chat.html?listing=" + currentAd.id : "chat.html";
+  document.getElementById("mChat").href = currentAd.id ? "chat.html?listing=" + currentAd.id : "chat.html";
   showPhoto();
   loadSellerContact(currentAd);
   document.getElementById("modal").style.display = "flex";
 }
 
-function closeModal(){
-  document.getElementById("modal").style.display = "none";
-}
+function closeModal(){ document.getElementById("modal").style.display = "none"; }
+
+document.getElementById("submitReportBtn").onclick = async () => {
+  if (!currentAd?.id) return;
+  const { data } = await client.auth.getSession();
+  const uid = data.session?.user?.id;
+  if (!uid) return alert("Please log in first to report an ad.");
+  const reason = document.getElementById("reportReason").value;
+  const { error } = await client.from("ad_reports").insert({
+    listing_id: currentAd.id, reporter_id: uid, reason
+  });
+  if (error) return alert("Could not send report: " + error.message);
+  alert("Report sent to Fosnalic Techs admin.");
+};
 
 document.getElementById("q").addEventListener("input", render);
 loadData();
+
+client.channel("public-listings")
+  .on("postgres_changes", { event: "*", schema: "public", table: "listings" }, () => {
+    if (!document.hidden) loadData();
+  })
+  .subscribe();
 </script>
 </body>
 </html>
