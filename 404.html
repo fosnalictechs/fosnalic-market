@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page Moved | Fosnalic Market</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#12263F,#2A4B7C);padding:20px;color:#1F2937}
+.card{background:#fff;max-width:460px;width:100%;border-radius:22px;
+  padding:36px 28px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.logo{font-size:1.5rem;font-weight:900;color:#12263F;margin-bottom:22px}
+.logo span{color:#FF6B35}
+.icon{width:86px;height:86px;margin:0 auto 20px;border-radius:50%;
+  background:#FFF1E8;display:flex;align-items:center;justify-content:center;font-size:2.6rem}
+h1{font-size:1.55rem;color:#12263F;margin-bottom:10px}
+p{color:#64748B;line-height:1.6;margin-bottom:14px}
+.path{background:#F4F6F9;border:1px solid #E2E8F0;border-radius:10px;
+  padding:10px 12px;font-family:Consolas,monospace;font-size:.85rem;
+  word-break:break-all;margin-bottom:20px;color:#DC2626}
+.bar{height:8px;background:#E2E8F0;border-radius:99px;overflow:hidden;margin-bottom:18px}
+.bar div{height:100%;width:100%;background:linear-gradient(90deg,#FF6B35,#00A651);
+  transition:width 1s linear}
+.count{font-weight:800;color:#2A4B7C;margin-bottom:20px}
+.btn{display:inline-block;background:#00A651;color:#fff;text-decoration:none;
+  font-weight:900;padding:14px 26px;border-radius:12px}
+.btn:active{transform:scale(.98)}
+.toast{position:fixed;top:18px;left:50%;transform:translate(-50%,-90px);
+  background:#12263F;color:#fff;padding:13px 18px;border-radius:12px;
+  font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.3);
+  transition:transform .45s ease;z-index:99;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast">⚠️ That page was not found. Taking you home.</div>
+
+<div class="card">
+  <div class="logo">FOSNALIC <span>MARKET</span></div>
+  <div class="icon">🛒</div>
+  <h1>Oops! Wrong Page</h1>
+  <p>The page you opened does not exist or was moved.
+     Do not worry, we are taking you back to the shop.</p>
+  <div class="path" id="wrongPath"></div>
+  <div class="bar"><div id="barFill"></div></div>
+  <div class="count">Going home in <span id="secs">5</span> seconds...</div>
+  <a class="btn" href="/">🏠 Go Home Now</a>
+</div>
+
+<script>
+document.getElementById("wrongPath").textContent =
+  location.pathname + location.search;
+
+setTimeout(function(){
+  document.getElementById("toast").classList.add("show");
+}, 300);
+
+var secs = 5;
+var timer = setInterval(function(){
+  secs--;
+  document.getElementById("secs").textContent = secs;
+  document.getElementById("barFill").style.width = (secs / 5 * 100) + "%";
+  if (secs <= 0){
+    clearInterval(timer);
+    location.replace("/");
+  }
+}, 1000);
+</script>
+</body>
+</html>
