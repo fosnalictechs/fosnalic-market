@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seller Profile | Fosnalic Market</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--p:#2A4B7C;--s:#FF6B35;--g:#00A651;--bg:#F4F6F9;--b:#E2E8F0}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:var(--bg);color:#1F2937;padding-bottom:96px}
+header{background:var(--p);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:40}
+header a{color:#fff;text-decoration:none;font-weight:900}header span{color:var(--s)}
+.wrap{max-width:1060px;margin:auto;padding:16px}
+.profile-card{background:#fff;border:1px solid var(--b);border-radius:18px;padding:22px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.logo{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid var(--b);background:#EEF2F7;display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--p);font-weight:900;flex-shrink:0}
+.p-info{flex:1;min-width:240px}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:900;background:#FFF1E8;color:var(--s);margin-left:6px}
+.meta{color:#64748B;font-size:.9rem;margin-top:6px}
+.bio{margin-top:10px;line-height:1.5;color:#334155}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{padding:11px 16px;border-radius:11px;color:#fff;text-decoration:none;font-weight:900;font-size:.9rem}
+.btn.wa{background:#25D366}.btn.call{background:var(--p)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--b);border-radius:14px;overflow:hidden}
+.card img{width:100%;height:135px;object-fit:cover;display:block;background:#ddd}
+.card-body{padding:11px}.price{color:var(--g);font-weight:900}.title{font-weight:700;font-size:.92rem;margin:4px 0}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;z-index:50}
+.bottom a{flex:1;text-align:center;padding:9px 2px;font-size:.68rem;font-weight:700;color:#64748B;text-decoration:none}
+.bottom i{display:block;font-size:1.15rem;margin-bottom:3px}.bottom .sell{color:var(--g)}
+.powered{position:fixed;right:10px;bottom:64px;background:#12263F;color:#fff;font-size:.68rem;font-weight:800;padding:7px 10px;border-radius:20px;z-index:49;opacity:.92;pointer-events:none}
+.powered span{color:var(--s)}
+</style>
+</head>
+<body>
+<header><a href="index.html">← FOSNALIC <span>MARKET</span></a></header>
+<div class="wrap">
+  <section class="profile-card" id="profileBox"><p>Loading seller profile...</p></section>
+  <h2 style="margin-bottom:12px">Active Ads by This Seller</h2>
+  <div class="grid" id="adsGrid"></div>
+</div>
+<div class="powered">Powered by <span>Fosnalic Techs</span></div>
+<nav class="bottom">
+  <a href="index.html"><i class="fas fa-house"></i>Home</a>
+  <a href="index.html#search"><i class="fas fa-magnifying-glass"></i>Search</a>
+  <a class="sell" href="post.html"><i class="fas fa-circle-plus"></i>Sell</a>
+  <a href="chat.html"><i class="fas fa-comments"></i>Chats</a>
+  <a href="account.html"><i class="fas fa-user"></i>Account</a>
+</nav>
+<script>
+const SUPABASE_URL = "https://lqqbvzttjstchkjfajwj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_OD5wXFcYixFPoaQuRXcMoA_DIBcjRM7";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const sellerId = new URLSearchParams(location.search).get("id");
+const FALLBACK = "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=70";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (n, c) => (c || n == null) ? "Contact for price" : "UGX " + Number(n).toLocaleString();
+
+async function init(){
+  if (!sellerId) {
+    document.getElementById("profileBox").innerHTML = "<p>Seller not specified.</p>";
+    return;
+  }
+  const { data: p } = await client.from("profiles")
+    .select("id,full_name,business_name,bio,district,city,phone,whatsapp,logo_url,badge_tier,badge_expires_at")
+    .eq("id", sellerId).maybeSingle();
+
+  const name = p?.business_name || p?.full_name || "Fosnalic Seller";
+  const badgeActive = p?.badge_tier && p.badge_tier !== "none" &&
+    (!p.badge_expires_at || Date.parse(p.badge_expires_at) > Date.now());
+  const clean = n => String(n || "").replace(/\D/g, "").replace(/^0/, "256");
+
+  document.getElementById("profileBox").innerHTML = `
+    ${p?.logo_url
+      ? `<img class="logo" src="${esc(p.logo_url)}" alt="${esc(name)}">`
+      : `<div class="logo">${esc(name.slice(0,1).toUpperCase())}</div>`}
+    <div class="p-info">
+      <h1>${esc(name)} ${badgeActive ? `<span class="badge">${esc(p.badge_tier.toUpperCase())}</span>` : ""}</h1> <div class="meta"> ${p?.full_name && p?.business_name ? `Owner: ${esc(p.full_name)} • ` : ""}
+        <i class="fas fa-location-dot"></i> ${esc(p?.city || "")}${p?.city && p?.district ? ", " : ""}${esc(p?.district || "Uganda")}
+      </div>
+      ${p?.bio ? `<p class="bio">${esc(p.bio)}</p>` : ""}
+      <div class="actions">
+        ${(p?.whatsapp || p?.phone) ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${clean(p.whatsapp || p.phone)}"><i class="fab fa-whatsapp"></i> WhatsApp</a>` : ""}
+        ${p?.phone ? `<a class="btn call" href="tel:${esc(p.phone)}"><i class="fas fa-phone"></i> Call ${esc(p.phone)}</a>` : ""}
+      </div>
+    </div>`;
+
+  const { data: ads } = await client.from("listings")
+    .select("id,title,price,contact_for_price,district,city,listing_images(storage_path,sort_order)")
+    .eq("seller_id", sellerId).eq("status", "approved")
+    .gt("expires_at", new Date().toISOString())
+    .order("created_at", { ascending:false });
+
+  const grid = document.getElementById("adsGrid");
+  grid.innerHTML = (ads || []).length ? ads.map(a => {
+    const imgs = (a.listing_images || []).sort((x,y) => x.sort_order - y.sort_order)
+      .map(im => client.storage.from("listing-images").getPublicUrl(im.storage_path).data.publicUrl);
+    return `<a class="card" href="index.html">
+      <img src="${esc(imgs[0] || FALLBACK)}" alt="${esc(a.title)}">
+      <div class="card-body">
+        <div class="price">${fmt(a.price, a.contact_for_price)}</div>
+        <div class="title">${esc(a.title)}</div>
+        <div class="meta">${esc(a.city || "")}, ${esc(a.district || "")}</div>
+      </div>
+    </a>`;
+  }).join("") : "<p style='color:#64748B'>No active ads right now.</p>";
+}
+init();
+</script>
+</body>
+</html>
