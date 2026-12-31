@@ -53,7 +53,7 @@ h2{margin:6px 0 14px;font-size:1.35rem}
 .thumbs img.active{border-color:var(--s)}
 .modal-body{padding:6px 18px 18px}
 .btn{display:block;text-align:center;padding:13px;border-radius:11px;font-weight:900;margin-top:12px;color:#fff}
-.btn.wa{background:#25D366}.btn.call{background:var(--p)}
+.btn.wa{background:#25D366}.btn.call{background:var(--p)}.btn.chat{background:var(--s)}
 .close{float:right;background:#EEF2F7;border:0;width:34px;height:34px;border-radius:50%;cursor:pointer}
 footer{text-align:center;color:#718096;padding:28px 16px;font-size:.85rem}
 @media(max-width:640px){.post-btn{display:none}.logo{font-size:1.05rem}.hero h1{font-size:1.45rem}
@@ -101,7 +101,7 @@ footer{text-align:center;color:#718096;padding:28px 16px;font-size:.85rem}
   <a href="index.html"><i class="fas fa-house"></i>Home</a>
   <a href="#" onclick="document.getElementById('q').focus();return false"><i class="fas fa-magnifying-glass"></i>Search</a>
   <a class="sell" href="post.html"><i class="fas fa-circle-plus"></i>Sell</a>
-  <a href="#" onclick="alert('Chat coming next');return false"><i class="fas fa-comments"></i>Chats</a>
+  <a href="chat.html"><i class="fas fa-comments"></i>Chats</a>
   <a href="account.html"><i class="fas fa-user"></i>Account</a>
 </nav>
 
@@ -121,6 +121,9 @@ footer{text-align:center;color:#718096;padding:28px 16px;font-size:.85rem}
       <p class="meta" id="mMeta"></p>
       <p class="meta" id="mSeller"></p>
       <p id="mDesc" style="margin-top:10px"></p>
+      <a class="btn chat" id="mChat" href="chat.html">
+        <i class="fas fa-comments"></i> Chat Seller
+      </a>
       <a class="btn wa" id="mWa" target="_blank" rel="noopener">
         <i class="fab fa-whatsapp"></i> WhatsApp Seller
       </a>
@@ -166,33 +169,26 @@ async function loadData(){
     CATEGORIES = [["All","fa-border-all"],
       ...cats.map(c => [c.name, c.icon || "fa-box"])];
   }
-
   const { data, error } = await client.from("listings")
     .select("id,title,description,price,district,city,boost_type,created_at,categories(name),listing_images(storage_path,sort_order)")
     .eq("status", "approved")
     .gt("expires_at", new Date().toISOString())
     .order("created_at", { ascending:false })
     .limit(60);
-
   if (error || !data || !data.length) {
     ADS = SAMPLE;
     render();
     return;
   }
-
   ADS = data.map(a => {
     const images = (a.listing_images || [])
       .sort((x,y) => x.sort_order - y.sort_order)
       .map(im => client.storage.from("listing-images")
         .getPublicUrl(im.storage_path).data.publicUrl);
     return {
-      id: a.id,
-      title: a.title,
-      price: a.price,
-      desc: a.description,
+      id: a.id, title: a.title, price: a.price, desc: a.description,
       cat: a.categories?.name || "Other",
-      district: a.district || "",
-      city: a.city || a.district || "",
+      district: a.district || "", city: a.city || a.district || "",
       badge: a.boost_type !== "none" ? a.boost_type.toUpperCase() : "",
       images: images.length ? images : [FALLBACK]
     };
@@ -206,14 +202,12 @@ function render(){
   const qEl = document.getElementById("q");
   const districtEl = document.getElementById("district");
   const sortEl = document.getElementById("sort");
-
   catsEl.innerHTML = CATEGORIES.map(([name,icon]) =>
     `<div class="cat ${name===activeCat?'active':''}" data-cat="${esc(name)}">
        <i class="fas ${esc(icon)}"></i>${esc(name)}
      </div>`).join("");
   catsEl.querySelectorAll(".cat").forEach(el =>
     el.onclick = () => { activeCat = el.dataset.cat; render(); });
-
   const query = qEl.value.trim().toLowerCase();
   let list = ADS.filter(a =>
     (activeCat === "All" || a.cat === activeCat) &&
@@ -225,10 +219,8 @@ function render(){
     list = [...list].sort((a,b) => (a.price ?? 1e18) - (b.price ?? 1e18));
   if (sortEl.value === "high")
     list = [...list].sort((a,b) => (b.price ?? 0) - (a.price ?? 0));
-
   document.getElementById("heading").textContent =
     activeCat === "All" ? "Latest Ads" : activeCat;
-
   gridEl.innerHTML = list.length ? list.map(a => `
     <article class="card" data-i="${ADS.indexOf(a)}">
       <img src="${esc(a.images[0])}" alt="${esc(a.title)}" loading="lazy">
@@ -244,7 +236,6 @@ function render(){
       </div>
     </article>`).join("")
     : `<div class="empty">No ads found. Try another search.</div>`;
-
   gridEl.querySelectorAll(".card").forEach(el =>
     el.onclick = () => openAd(Number(el.dataset.i)));
 }
@@ -266,27 +257,21 @@ function showPhoto(){
     el.onclick = () => { photoIndex = Number(el.dataset.photo); showPhoto(); });
 }
 
-function movePhoto(step){
-  photoIndex += step;
-  showPhoto();
-}
+function movePhoto(step){ photoIndex += step; showPhoto(); }
 
 async function loadSellerContact(ad){
   const wa = document.getElementById("mWa");
   const call = document.getElementById("mCall");
   const seller = document.getElementById("mSeller");
-  wa.href = "#";
-  call.href = "#";
+  wa.href = "#"; call.href = "#";
   call.textContent = "Show Phone Number";
   seller.textContent = "";
   if (!ad.id) return;
-
   const { data } = await client.rpc("reveal_seller_contact", {
     target_listing: ad.id
   });
   const c = data && data[0];
   if (!c) return;
-
   const clean = n => String(n || "").replace(/\D/g, "").replace(/^0/, "256");
   if (c.seller_name) seller.textContent = "Seller: " + c.seller_name;
   if (c.whatsapp || c.phone) {
@@ -307,6 +292,8 @@ function openAd(i){
   document.getElementById("mMeta").textContent =
     currentAd.cat + " • " + currentAd.city + ", " + currentAd.district;
   document.getElementById("mDesc").textContent = currentAd.desc || "";
+  document.getElementById("mChat").href = currentAd.id
+    ? "chat.html?listing=" + currentAd.id : "chat.html";
   showPhoto();
   loadSellerContact(currentAd);
   document.getElementById("modal").style.display = "flex";
