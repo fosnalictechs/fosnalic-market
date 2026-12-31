@@ -14,12 +14,13 @@ header{background:var(--p);color:#fff;padding:14px 16px}
 header a{color:#fff;text-decoration:none;font-weight:900}header span{color:var(--s)}
 .wrap{max-width:720px;margin:auto;padding:16px}
 .card{background:#fff;border:1px solid var(--b);border-radius:16px;padding:20px;margin-bottom:16px}
-h1{font-size:1.4rem;margin-bottom:14px}h2{font-size:1.1rem;margin-bottom:12px}
+h1{font-size:1.4rem;margin-bottom:14px}h2{font-size:1.1rem;margin:8px 0 12px}
 .tabs{display:flex;gap:8px;margin-bottom:16px}
 .tabs button{flex:1;padding:12px;border:1px solid var(--b);background:#fff;border-radius:11px;font-weight:900;cursor:pointer}
 .tabs button.active{background:var(--p);color:#fff;border-color:var(--p)}
 label{display:block;font-weight:700;font-size:.88rem;margin:13px 0 6px}
-input{width:100%;padding:12px;border:1px solid var(--b);border-radius:10px;font-size:1rem}
+input,textarea,select{width:100%;padding:12px;border:1px solid var(--b);border-radius:10px;font-size:1rem;background:#fff}
+textarea{min-height:90px;resize:vertical}
 .btn{display:block;width:100%;padding:14px;border:0;border-radius:11px;font-weight:900;cursor:pointer;margin-top:16px;text-align:center;text-decoration:none}
 .btn.primary{background:var(--g);color:#fff}.btn.blue{background:var(--p);color:#fff}
 .btn.orange{background:var(--s);color:#fff}.btn.red{background:var(--r);color:#fff}
@@ -33,6 +34,8 @@ input{width:100%;padding:12px;border:1px solid var(--b);border-radius:10px;font-
 .ad-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .ad-actions .btn{flex:1;margin-top:0;padding:10px;font-size:.85rem;min-width:100px}
 .small{color:#718096;font-size:.85rem}
+.logo-preview{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--b);display:none;margin-top:8px}
+hr{border:0;border-top:1px solid var(--b);margin:22px 0}
 </style>
 </head>
 <body>
@@ -47,37 +50,48 @@ input{width:100%;padding:12px;border:1px solid var(--b);border-radius:10px;font-
       <button type="button" id="tabLogin" class="active">Log In</button>
       <button type="button" id="tabSignup">Create Account</button>
     </div>
-
     <div id="signupFields" style="display:none">
       <label>Full Name</label>
       <input id="fullName" placeholder="Your name" autocomplete="name">
+      <label>Business Name (optional)</label>
+      <input id="businessName" placeholder="Example: Armstrong Phones">
       <label>Phone Number</label>
       <input id="phone" placeholder="07XX XXX XXX" autocomplete="tel">
       <label>WhatsApp Number</label>
       <input id="whatsapp" placeholder="07XX XXX XXX">
     </div>
-
     <label>Email</label>
     <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
     <label>Password</label>
-    <input id="password" type="password" placeholder="Minimum 6 characters" autocomplete="current-password">
-
+    <input id="password" type="password" placeholder="Minimum 6 characters">
     <button type="button" class="btn primary" id="authBtn">Log In</button>
-    <p class="small" style="margin-top:12px" id="authHint">
-      No account? Tap Create Account above.
-    </p>
   </section>
 
   <section class="card" id="profileCard" style="display:none">
     <h2>My Profile</h2>
     <p class="small" id="userEmail"></p>
+
+    <label>Business Logo / Profile Photo</label>
+    <input id="logoFile" type="file" accept="image/*">
+    <img id="logoPreview" class="logo-preview" alt="Business logo">
+
     <label>Full Name</label>
     <input id="pName">
+    <label>Business Name</label>
+    <input id="pBusiness" placeholder="Leave empty if selling as a person">
+    <label>About Me / My Business</label>
+    <textarea id="pBio" placeholder="Explain what you sell, opening hours, why buyers can trust you..."></textarea>
+    <label>District</label>
+    <input id="pDistrict" placeholder="Example: Wakiso">
+    <label>Town / Area</label>
+    <input id="pCity" placeholder="Example: Bunamwaya">
     <label>Phone Number</label>
     <input id="pPhone" placeholder="07XX XXX XXX">
     <label>WhatsApp Number</label>
     <input id="pWhatsapp" placeholder="07XX XXX XXX">
+
     <button type="button" class="btn blue" id="saveProfileBtn">Save Profile</button>
+    <hr>
     <a class="btn primary" href="post.html">+ Post New Ad</a>
     <a class="btn orange" href="chat.html">My Chats</a>
     <button type="button" class="btn grey" id="logoutBtn">Log Out</button>
@@ -96,11 +110,12 @@ const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt = n => n == null ? "Price on request"
+const fmt = n => n == null ? "Contact for price"
   : "UGX " + Number(n).toLocaleString();
 
 let mode = "login";
 let user = null;
+let logoUrl = "";
 
 function show(text, type="err"){
   $("msg").textContent = text;
@@ -114,9 +129,6 @@ function setMode(next){
   $("tabSignup").classList.toggle("active", mode === "signup");
   $("signupFields").style.display = mode === "signup" ? "block" : "none";
   $("authBtn").textContent = mode === "signup" ? "Create Account" : "Log In";
-  $("authHint").textContent = mode === "signup"
-    ? "Use a real email. You may need to confirm it before logging in."
-    : "No account? Tap Create Account above.";
   $("msg").className = "msg";
 }
 $("tabLogin").onclick = () => setMode("login");
@@ -127,28 +139,27 @@ $("authBtn").onclick = async () => {
   const password = $("password").value;
   if (!email.includes("@")) return show("Enter a correct email address.");
   if (password.length < 6) return show("Password must be at least 6 characters.");
-
   $("authBtn").disabled = true;
   $("authBtn").textContent = "Please wait...";
   try {
     if (mode === "signup") {
       const name = $("fullName").value.trim();
       const phone = $("phone").value.trim();
-      const whatsapp = $("whatsapp").value.trim() || phone;
       if (!name) throw new Error("Enter your full name.");
       if (!phone) throw new Error("Enter your phone number.");
-
       const { data, error } = await client.auth.signUp({
         email, password,
-        options: { data: { full_name: name, phone, whatsapp } }
+        options: { data: {
+          full_name: name,
+          business_name: $("businessName").value.trim(),
+          phone,
+          whatsapp: $("whatsapp").value.trim() || phone
+        }}
       });
       if (error) throw error;
-
-      if (data.session) {
-        show("✅ Account created. You are logged in.", "ok");
-        await init();
-      } else {
-        show("✅ Account created. Check your email and tap the confirmation link, then log in here.", "ok");
+      if (data.session) { show("✅ Account created.", "ok"); await init(); }
+      else {
+        show("✅ Account created. Check email, confirm, then log in.", "ok");
         setMode("login");
       }
     } else {
@@ -158,23 +169,12 @@ $("authBtn").onclick = async () => {
       await init();
     }
   } catch (e) {
-    let text = e.message || "Something failed. Try again.";
-    if (/already registered/i.test(text))
-      text = "That email already has an account. Tap Log In instead.";
-    if (/confirm/i.test(text))
-      text = "Confirm your email first. Check inbox and spam folder.";
-    if (/invalid login/i.test(text))
-      text = "Wrong email or password.";
-    show(text);
+    show(e.message || "Something failed. Try again.");
   } finally {
     $("authBtn").disabled = false;
     $("authBtn").textContent = mode === "signup" ? "Create Account" : "Log In";
   }
 };
-
-$("password").addEventListener("keydown", e => {
-  if (e.key === "Enter") $("authBtn").click();
-});
 
 async function init(){
   const { data } = await client.auth.getSession();
@@ -185,22 +185,67 @@ async function init(){
   if (!user) return;
 
   $("userEmail").textContent = user.email;
-  const { data: profile } = await client.from("profiles")
-    .select("full_name,phone,whatsapp").eq("id", user.id).maybeSingle();
+  const { data: profile, error } = await client.from("profiles")
+    .select("full_name,business_name,bio,district,city,phone,whatsapp,logo_url")
+    .eq("id", user.id).maybeSingle();
+  if (error) return show(error.message);
+
   $("pName").value = profile?.full_name || user.user_metadata?.full_name || "";
+  $("pBusiness").value = profile?.business_name || user.user_metadata?.business_name || "";
+  $("pBio").value = profile?.bio || "";
+  $("pDistrict").value = profile?.district || "";
+  $("pCity").value = profile?.city || "";
   $("pPhone").value = profile?.phone || user.user_metadata?.phone || "";
   $("pWhatsapp").value = profile?.whatsapp || user.user_metadata?.whatsapp || "";
+  logoUrl = profile?.logo_url || "";
+  if (logoUrl){
+    $("logoPreview").src = logoUrl;
+    $("logoPreview").style.display = "block";
+  }
   loadMyAds();
 }
 
+$("logoFile").onchange = () => {
+  const file = $("logoFile").files[0];
+  if (!file) return;
+  if (file.size > 3 * 1024 * 1024)
+    return show("Logo is too big. Maximum 3MB.");
+  $("logoPreview").src = URL.createObjectURL(file);
+  $("logoPreview").style.display = "block";
+};
+
 $("saveProfileBtn").onclick = async () => {
-  const { error } = await client.from("profiles").update({
-    full_name: $("pName").value.trim(),
-    phone: $("pPhone").value.trim(),
-    whatsapp: $("pWhatsapp").value.trim()
-  }).eq("id", user.id);
-  if (error) return show(error.message);
-  show("✅ Profile saved. Buyers will see this phone and WhatsApp.", "ok");
+  $("saveProfileBtn").disabled = true;
+  $("saveProfileBtn").textContent = "Saving...";
+  try {
+    const file = $("logoFile").files[0];
+    if (file){
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+      const path = `logos/${user.id}/${Date.now()}.${ext}`;
+      const { error: upErr } = await client.storage
+        .from("listing-images").upload(path, file, { upsert:false });
+      if (upErr) throw upErr;
+      logoUrl = client.storage.from("listing-images")
+        .getPublicUrl(path).data.publicUrl;
+    }
+    const { error } = await client.from("profiles").update({
+      full_name: $("pName").value.trim(),
+      business_name: $("pBusiness").value.trim() || null,
+      bio: $("pBio").value.trim() || null,
+      district: $("pDistrict").value.trim() || null,
+      city: $("pCity").value.trim() || null,
+      phone: $("pPhone").value.trim(),
+      whatsapp: $("pWhatsapp").value.trim(),
+      logo_url: logoUrl || null
+    }).eq("id", user.id);
+    if (error) throw error;
+    show("✅ Profile saved. Business name and logo will show on your ads.", "ok");
+  } catch (e) {
+    show(e.message || "Profile could not be saved.");
+  } finally {
+    $("saveProfileBtn").disabled = false;
+    $("saveProfileBtn").textContent = "Save Profile";
+  }
 };
 
 $("logoutBtn").onclick = async () => {
@@ -210,21 +255,22 @@ $("logoutBtn").onclick = async () => {
 
 async function loadMyAds(){
   const { data, error } = await client.from("listings")
-    .select("id,title,price,status,expires_at,created_at,edit_count,rejection_reason")
+    .select("id,title,price,contact_for_price,status,expires_at,created_at,edit_count,rejection_reason")
     .eq("seller_id", user.id)
     .order("created_at", { ascending:false });
   if (error) return show(error.message);
+
   $("myAds").innerHTML = data.length ? data.map(a => `
     <div class="ad">
       <span class="status">${esc(a.status.toUpperCase())}</span>
-      <div class="price">${fmt(a.price)}</div>
+      <div class="price">${a.contact_for_price ? "Contact for price" : fmt(a.price)}</div>
       <b>${esc(a.title)}</b>
       <div class="small">Expires: ${new Date(a.expires_at).toLocaleDateString()}</div>
       <div class="small">Edits remaining: ${Math.max(0, 3 - (a.edit_count || 0))} / 3</div>
       ${a.status === "rejected" && a.rejection_reason ? `
         <div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:10px;margin-top:10px">
           <b>Rejected:</b> ${esc(a.rejection_reason)}<br>
-          <span>Tap Edit Ad, fix this, then save. It will go back to admin for approval.</span>
+          Tap Edit Ad, fix this, then save.
         </div>` : ""}
       ${a.status === "pending" ? `
         <div style="background:#FFF7ED;color:#9A3412;padding:10px;border-radius:10px;margin-top:10px">
