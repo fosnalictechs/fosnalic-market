@@ -7,38 +7,43 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--p:#2A4B7C;--s:#FF6B35;--g:#00A651;--r:#DC2626;--bg:#F4F6F9;--b:#E2E8F0}
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
-body{background:var(--bg);color:#1F2937;padding-bottom:60px}
-header{background:#12263F;color:#fff;padding:14px 16px}
-header a{color:#fff;text-decoration:none;font-weight:900}header span{color:var(--s)}
-.wrap{max-width:900px;margin:auto;padding:16px}
-h1{font-size:1.4rem;margin-bottom:14px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;margin-bottom:16px}
-.stat{background:#fff;border:1px solid var(--b);border-radius:14px;padding:14px;text-align:center}
-.stat b{font-size:1.5rem;display:block;color:var(--p)}
+:root{--p:#131921;--p2:#232F3E;--s:#FF9900;--g:#00A651;--r:#DC2626;--bg:#EAEDED;--b:#D5D9D9}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:var(--bg);color:#0F1111;padding-bottom:92px}
+header{background:var(--p);color:#fff;padding:13px 16px;position:sticky;top:0;z-index:50}
+header a{color:#fff;text-decoration:none;font-weight:900;font-size:1.15rem}header span{color:var(--s)}
+.wrap{max-width:960px;margin:auto;padding:16px}
+h1{font-size:1.45rem;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--b);border-radius:12px;padding:14px;text-align:center}
+.stat b{font-size:1.5rem;display:block;color:var(--p2)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.tabs button{padding:10px 14px;border:1px solid var(--b);background:#fff;border-radius:11px;font-weight:900;cursor:pointer}
-.tabs button.active{background:var(--p);color:#fff}
-.msg{display:none;padding:12px;border-radius:10px;margin-bottom:14px}
+.tabs button{padding:10px 14px;border:1px solid var(--b);background:#fff;border-radius:9px;font-weight:900;cursor:pointer}
+.tabs button.active{background:var(--p2);color:#fff;border-color:var(--p2)}
+.msg{display:none;padding:12px;border-radius:9px;margin-bottom:14px}
 .msg.err{display:block;background:#FEE2E2;color:#991B1B}
 .msg.ok{display:block;background:#DCFCE7;color:#166534}
-.ad{background:#fff;border:1px solid var(--b);border-radius:16px;padding:16px;margin-bottom:14px}
+.ad{background:#fff;border:1px solid var(--b);border-radius:12px;padding:16px;margin-bottom:14px}
 .photos{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.photos img{width:92px;height:92px;object-fit:cover;border-radius:10px}
-.price{color:var(--g);font-weight:900}
-.meta{color:#475569;font-size:.85rem;line-height:1.55;margin-top:4px}
-.reason{background:#FEE2E2;color:#991B1B;padding:10px;border-radius:10px;margin-top:10px}
-.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding:10px;background:#F8FAFC;border:1px solid var(--b);border-radius:10px}
+.photos img{width:92px;height:92px;object-fit:cover;border-radius:9px}
+.price{color:#B12704;font-weight:900}
+.meta{color:#565959;font-size:.85rem;line-height:1.55;margin-top:4px}
+.reason{background:#FEE2E2;color:#991B1B;padding:10px;border-radius:9px;margin-top:10px}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding:10px;background:#F8FAFC;border:1px solid var(--b);border-radius:9px}
 .badge-row select,.badge-row input{flex:1;min-width:110px;padding:10px;border:1px solid var(--b);border-radius:8px;background:#fff}
-input.reason-in{width:100%;padding:12px;border:1px solid var(--b);border-radius:10px;margin-top:6px}
+input.reason-in{width:100%;padding:11px;border:1px solid var(--b);border-radius:9px;margin-top:6px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.btn{flex:1;min-width:110px;padding:11px;border:0;border-radius:10px;font-weight:900;cursor:pointer;color:#fff}
-.btn.green{background:var(--g)}.btn.red{background:var(--r)}
-.btn.blue{background:var(--p)}.btn.orange{background:var(--s)}.btn.grey{background:#64748B}
-.empty{text-align:center;padding:36px;color:#718096;background:#fff;border-radius:14px}
+.btn{flex:1;min-width:110px;padding:11px;border:0;border-radius:9px;font-weight:900;cursor:pointer;color:#fff}
+.btn.green{background:var(--g)}.btn.red{background:var(--r)}.btn.blue{background:var(--p2)}.btn.orange{background:var(--s);color:#111}.btn.grey{background:#64748B}
+.empty{text-align:center;padding:36px;color:#565959;background:#fff;border:1px solid var(--b);border-radius:12px}
 label{font-weight:700;font-size:.84rem;display:block;margin-top:12px}
 .pill{display:inline-block;padding:2px 8px;border-radius:14px;font-size:.7rem;font-weight:900;background:#E0F2FE;color:#0369A1}
+.powered{position:fixed;right:12px;bottom:68px;background:var(--p);color:#fff;font-size:.68rem;font-weight:800;padding:6px 11px;border-radius:20px;z-index:49;opacity:.95;pointer-events:none}
+.powered span{color:var(--s)}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--b);display:flex;z-index:50}
+.bottom-nav a{flex:1;text-align:center;padding:8px 2px;color:#475569;text-decoration:none;font-size:.7rem;font-weight:700}
+.bottom-nav i{display:block;font-size:1.15rem;margin-bottom:2px}
+.bottom-nav a.sell{color:var(--g)}
 </style>
 </head>
 <body>
@@ -49,6 +54,15 @@ label{font-weight:700;font-size:.84rem;display:block;margin-top:12px}
   <div class="msg" id="msg"></div>
   <div id="content"><div class="empty">Checking admin access...</div></div>
 </div>
+
+<div class="powered">Powered by <span>Fosnalic Techs</span></div>
+<nav class="bottom-nav">
+  <a href="index.html"><i class="fa-solid fa-house"></i>Home</a>
+  <a href="index.html#search"><i class="fa-solid fa-magnifying-glass"></i>Search</a>
+  <a class="sell" href="post.html"><i class="fa-solid fa-circle-plus"></i>Sell</a>
+  <a href="chat.html"><i class="fa-solid fa-comments"></i>Chats</a>
+  <a href="account.html"><i class="fa-solid fa-user"></i>Account</a>
+</nav>
 
 <script>
 const SUPABASE_URL = "https://lqqbvzttjstchkjfajwj.supabase.co";
@@ -62,8 +76,7 @@ const fmt = n => n == null ? "Contact for price" : "UGX " + Number(n).toLocaleSt
 let tab = "pending";
 
 function show(text, type="err"){
-  $("msg").textContent = text;
-  $("msg").className = "msg " + type;
+  $("msg").textContent = text; $("msg").className = "msg " + type;
   window.scrollTo({top:0, behavior:"smooth"});
 }
 
@@ -71,11 +84,10 @@ async function init(){
   const { data } = await client.auth.getSession();
   const user = data.session?.user;
   if (!user){
-    $("content").innerHTML = `<div class="empty">Log in first.<br><br><a href="account.html" style="color:#2A4B7C;font-weight:900">Go to My Account</a></div>`;
+    $("content").innerHTML = `<div class="empty">Log in first.<br><br><a href="account.html" style="color:#0066C0;font-weight:900">Go to My Account</a></div>`;
     return;
   }
-  const { data: profile } = await client.from("profiles")
-    .select("role,full_name").eq("id", user.id).maybeSingle();
+  const { data: profile } = await client.from("profiles").select("role,full_name").eq("id", user.id).maybeSingle();
   if (!profile || profile.role !== "admin"){
     $("content").innerHTML = `<div class="empty">Access denied. Admin only.</div>`;
     return;
@@ -94,8 +106,7 @@ function renderShell(){
     <div id="list"><div class="empty">Loading...</div></div>`;
   document.querySelectorAll("[data-tab]").forEach(btn =>
     btn.onclick = () => {
-      tab = btn.dataset.tab;
-      renderShell();
+      tab = btn.dataset.tab; renderShell();
       if (tab === "users") loadUsers();
       else if (tab === "reports") loadReports();
       else loadAds();
@@ -105,45 +116,33 @@ function renderShell(){
 async function loadStats(){
   const statuses = ["pending","approved","rejected","sold"];
   const counts = await Promise.all(statuses.map(async s => {
-    const { count } = await client.from("listings")
-      .select("id", { count:"exact", head:true }).eq("status", s);
+    const { count } = await client.from("listings").select("id", { count:"exact", head:true }).eq("status", s);
     return [s, count || 0];
   }));
-  const { count: repCount } = await client.from("ad_reports")
-    .select("id", { count:"exact", head:true }).eq("status", "open");
-  $("stats").innerHTML = counts.map(([s,n]) =>
-    `<div class="stat"><b>${n}</b>${s}</div>`).join("") +
+  const { count: repCount } = await client.from("ad_reports").select("id", { count:"exact", head:true }).eq("status", "open");
+  $("stats").innerHTML = counts.map(([s,n]) => `<div class="stat"><b>${n}</b>${s}</div>`).join("") +
     `<div class="stat"><b>${repCount || 0}</b>open reports</div>`;
 }
 
 async function loadAds(){
   loadStats();
   const { data, error } = await client.from("listings")
-    .select("id,title,description,price,contact_for_price,district,city,status,edit_count,rejection_reason,badge_tier,badge_expires_at,created_at,expires_at,seller_id,categories(name),listing_images(storage_path,sort_order)")
-    .eq("status", tab)
-    .order("created_at", { ascending:false })
-    .limit(100);
+    .select("id,title,description,price,contact_for_price,district,city,status,edit_count,rejection_reason,badge_tier,badge_expires_at,created_at,seller_id,categories(name),listing_images(storage_path,sort_order)")
+    .eq("status", tab).order("created_at", { ascending:false }).limit(100);
   if (error) return show(error.message);
   const ads = data || [];
-
   const sellerIds = [...new Set(ads.map(a => a.seller_id).filter(Boolean))];
   const sellersMap = {};
-  if (sellerIds.length) {
+  if (sellerIds.length){
     const { data: profs } = await client.from("profiles")
-      .select("id,full_name,business_name,phone,whatsapp,district,city,role")
-      .in("id", sellerIds);
+      .select("id,full_name,business_name,phone,whatsapp,district,city,role").in("id", sellerIds);
     (profs || []).forEach(p => sellersMap[p.id] = p);
   }
-
   $("list").innerHTML = ads.length ? ads.map(a => {
     const s = sellersMap[a.seller_id] || {};
-    const sellerLabel = s.business_name
-      ? `${s.business_name} (${s.full_name || "No name"})`
-      : (s.full_name || "Unknown seller");
-    const images = (a.listing_images || [])
-      .sort((x,y) => x.sort_order - y.sort_order)
-      .map(im => client.storage.from("listing-images")
-        .getPublicUrl(im.storage_path).data.publicUrl);
+    const sellerLabel = s.business_name ? `${s.business_name} (${s.full_name || "No name"})` : (s.full_name || "Unknown seller");
+    const images = (a.listing_images || []).sort((x,y)=>x.sort_order-y.sort_order)
+      .map(im => client.storage.from("listing-images").getPublicUrl(im.storage_path).data.publicUrl);
     const tier = a.badge_tier || "none";
     const exp = a.badge_expires_at ? new Date(a.badge_expires_at).toLocaleDateString() : "—";
     return `
@@ -153,16 +152,13 @@ async function loadAds(){
       </div>
       <h3>${esc(a.title)}</h3>
       <p class="meta">
-        <b>Seller:</b> ${esc(sellerLabel)} ${s.role === "admin" ? "<b>[ADMIN]</b>" : ""}<br>
+        <b>Seller:</b> <a href="seller.html?id=${encodeURIComponent(a.seller_id)}" style="color:#0066C0;font-weight:700">${esc(sellerLabel)}</a> ${s.role === "admin" ? "<b>[ADMIN]</b>" : ""}<br>
         <b>Phone / WA:</b> ${esc(s.phone || "—")} / ${esc(s.whatsapp || "—")}<br>
-        <b>Seller Location:</b> ${esc(s.city || "—")}, ${esc(s.district || "—")}<br>
-        <b>Ad:</b> ${esc(a.categories?.name || "")} • ${esc(a.city || "")}, ${esc(a.district || "")} • Edits: ${a.edit_count || 0}/3<br>
-        <b>Posted:</b> ${new Date(a.created_at).toLocaleString()} • <b>Seller ID:</b> ${esc(a.seller_id)}
+        <b>Ad:</b> ${esc(a.categories?.name || "")} • ${esc(a.city || "")}, ${esc(a.district || "")} • Edits: ${a.edit_count || 0}/3
       </p>
       <div class="photos">${images.map(src => `<img src="${esc(src)}" alt="">`).join("")}</div>
       <p>${esc(a.description || "")}</p>
       ${a.rejection_reason ? `<div class="reason"><b>Rejection reason:</b> ${esc(a.rejection_reason)}</div>` : ""}
-
       <label>Seller Badge (Paid Boost)</label>
       <div class="badge-row">
         <select id="badge-tier-${a.id}">
@@ -174,10 +170,8 @@ async function loadAds(){
         <input id="badge-days-${a.id}" type="number" min="1" value="30" placeholder="Days">
         <button class="btn blue" data-badge="${a.id}" style="flex:0 0 120px">Save Badge</button>
       </div>
-
       <label>Rejection reason (required if rejecting)</label>
-      <input class="reason-in" id="reason-${a.id}" placeholder="Example: Photos unclear, add clear photos" value="${esc(a.rejection_reason || "")}">
-
+      <input class="reason-in" id="reason-${a.id}" value="${esc(a.rejection_reason || "")}">
       <div class="actions">
         ${a.status !== "approved" ? `<button class="btn green" data-approve="${a.id}">✓ Approve</button>` : ""}
         ${a.status !== "rejected" ? `<button class="btn red" data-reject="${a.id}">✕ Reject</button>` : ""}
@@ -186,139 +180,84 @@ async function loadAds(){
       </div>
     </article>`;
   }).join("") : `<div class="empty">No ${tab} ads.</div>`;
-
   bindActions();
 }
 
 async function loadUsers(){
   loadStats();
   const { data: users, error } = await client.from("profiles")
-    .select("id,full_name,business_name,phone,whatsapp,district,city,role,bio,badge_tier,badge_expires_at")
-    .order("full_name");
+    .select("id,full_name,business_name,phone,whatsapp,district,city,role,bio,badge_tier,badge_expires_at").order("full_name");
   if (error) return show(error.message);
-
   $("list").innerHTML = (users || []).length ? users.map(u => `
     <article class="ad">
-      <h3>${esc(u.business_name || u.full_name || "Unnamed User")}
+      <h3><a href="seller.html?id=${encodeURIComponent(u.id)}" style="color:#0066C0">${esc(u.business_name || u.full_name || "Unnamed User")}</a>
         ${u.role === "admin" ? `<span class="pill" style="background:#DCFCE7;color:#166534">ADMIN</span>` : ""}
-        ${u.badge_tier && u.badge_tier !== "none" ? `<span class="pill">${esc(u.badge_tier.toUpperCase())}</span>` : ""}
       </h3>
-      <p class="meta">
-        <b>Full Name:</b> ${esc(u.full_name || "—")}<br>
-        <b>Phone:</b> ${esc(u.phone || "—")} • <b>WhatsApp:</b> ${esc(u.whatsapp || "—")}<br>
-        <b>Location:</b> ${esc(u.city || "—")}, ${esc(u.district || "—")}<br>
-        <b>User ID:</b> ${esc(u.id)}
-      </p>
-      ${u.bio ? `<p style="margin-top:8px;font-size:.9rem">${esc(u.bio)}</p>` : ""}
+      <p class="meta"><b>Phone:</b> ${esc(u.phone || "—")} • <b>WA:</b> ${esc(u.whatsapp || "—")} • ${esc(u.city || "—")}, ${esc(u.district || "—")}</p>
     </article>`).join("") : `<div class="empty">No users found.</div>`;
 }
 
 async function loadReports(){
   loadStats();
   const { data: reports, error } = await client.from("ad_reports")
-    .select("id,listing_id,reporter_id,reason,notes,status,created_at,listings(title,status)")
-    .order("created_at", { ascending:false });
+    .select("id,listing_id,reporter_id,reason,notes,status,created_at,listings(title,status)").order("created_at", { ascending:false });
   if (error) return show(error.message);
-
   $("list").innerHTML = (reports || []).length ? reports.map(r => `
     <article class="ad">
       <div class="price">${esc(r.reason.replace("_"," ").toUpperCase())} <span class="pill">${esc(r.status.toUpperCase())}</span></div>
       <h3>${esc(r.listings?.title || "Listing " + r.listing_id)}</h3>
-      <p class="meta">
-        <b>Listing Status:</b> ${esc(r.listings?.status || "—")}<br>
-        <b>Reporter ID:</b> ${esc(r.reporter_id || "—")}<br>
-        <b>Reported:</b> ${new Date(r.created_at).toLocaleString()}
-      </p>
-      ${r.notes ? `<p style="margin-top:6px">${esc(r.notes)}</p>` : ""}
+      <p class="meta"><b>Listing Status:</b> ${esc(r.listings?.status || "—")} • <b>Reported:</b> ${new Date(r.created_at).toLocaleString()}</p>
       <div class="actions">
         ${r.status !== "resolved" ? `<button class="btn green" data-resolve="${r.id}">Mark Resolved</button>` : ""}
         <button class="btn red" data-del-rep="${r.id}">Delete Report</button>
       </div>
     </article>`).join("") : `<div class="empty">No reports yet.</div>`;
-
   document.querySelectorAll("[data-resolve]").forEach(btn =>
-    btn.onclick = async () => {
-      const { error } = await client.from("ad_reports")
-        .update({ status:"resolved" }).eq("id", btn.dataset.resolve);
-      if (error) return show(error.message);
-      show("Report marked resolved.", "ok");
-      loadReports();
-    });
-
+    btn.onclick = async () => { await client.from("ad_reports").update({ status:"resolved" }).eq("id", btn.dataset.resolve); loadReports(); });
   document.querySelectorAll("[data-del-rep]").forEach(btn =>
-    btn.onclick = async () => {
-      const { error } = await client.from("ad_reports")
-        .delete().eq("id", btn.dataset.delRep);
-      if (error) return show(error.message);
-      show("Report deleted.", "ok");
-      loadReports();
-    });
+    btn.onclick = async () => { await client.from("ad_reports").delete().eq("id", btn.dataset.delRep); loadReports(); });
 }
 
 function bindActions(){
   document.querySelectorAll("[data-approve]").forEach(btn =>
     btn.onclick = async () => {
       const { error } = await client.from("listings").update({
-        status: "approved",
-        rejection_reason: null,
-        expires_at: new Date(Date.now() + 30*24*60*60*1000).toISOString()
+        status:"approved", rejection_reason:null, expires_at:new Date(Date.now()+30*24*60*60*1000).toISOString()
       }).eq("id", btn.dataset.approve);
       if (error) return show(error.message);
-      show("✅ Ad approved for 30 days.", "ok");
-      loadAds();
+      show("✅ Ad approved for 30 days.", "ok"); loadAds();
     });
-
   document.querySelectorAll("[data-reject]").forEach(btn =>
     btn.onclick = async () => {
       const reason = $("reason-" + btn.dataset.reject).value.trim();
-      if (reason.length < 5)
-        return show("Write a rejection reason first, so seller knows what to fix.");
-      const { error } = await client.from("listings").update({
-        status: "rejected",
-        rejection_reason: reason
-      }).eq("id", btn.dataset.reject);
+      if (reason.length < 5) return show("Write a rejection reason first.");
+      const { error } = await client.from("listings").update({ status:"rejected", rejection_reason:reason }).eq("id", btn.dataset.reject);
       if (error) return show(error.message);
-      show("Ad rejected. Seller will see your reason in My Account.", "ok");
-      loadAds();
+      show("Ad rejected.", "ok"); loadAds();
     });
-
   document.querySelectorAll("[data-badge]").forEach(btn =>
     btn.onclick = async () => {
-      const id = btn.dataset.badge;
-      const tier = $("badge-tier-" + id).value;
+      const id = btn.dataset.badge, tier = $("badge-tier-" + id).value;
       const days = Math.max(1, Number($("badge-days-" + id).value || 30));
-      const expiresAt = tier === "none"
-        ? null
-        : new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
-      const { error } = await client.from("listings").update({
-        badge_tier: tier,
-        badge_expires_at: expiresAt
-      }).eq("id", id);
+      const expiresAt = tier === "none" ? null : new Date(Date.now()+days*24*60*60*1000).toISOString();
+      const { error } = await client.from("listings").update({ badge_tier:tier, badge_expires_at:expiresAt }).eq("id", id);
       if (error) return show(error.message);
-      show(tier === "none" ? "Badge removed." : `✅ ${tier.toUpperCase()} badge active for ${days} days.`, "ok");
-      loadAds();
+      show(tier === "none" ? "Badge removed." : `✅ ${tier.toUpperCase()} badge active for ${days} days.`, "ok"); loadAds();
     });
-
   document.querySelectorAll("[data-reset]").forEach(btn =>
     btn.onclick = async () => {
-      const { error } = await client.from("listings")
-        .update({ edit_count: 0 }).eq("id", btn.dataset.reset);
+      const { error } = await client.from("listings").update({ edit_count:0 }).eq("id", btn.dataset.reset);
       if (error) return show(error.message);
-      show("✅ Edit limit reset. Seller gets 3 edits again.", "ok");
-      loadAds();
+      show("✅ Edit limit reset.", "ok"); loadAds();
     });
-
   document.querySelectorAll("[data-del]").forEach(btn =>
     btn.onclick = async () => {
       if (!confirm("Delete this ad permanently?")) return;
-      const { error } = await client.from("listings")
-        .delete().eq("id", btn.dataset.del);
+      const { error } = await client.from("listings").delete().eq("id", btn.dataset.del);
       if (error) return show(error.message);
-      show("Ad deleted.", "ok");
-      loadAds();
+      show("Ad deleted.", "ok"); loadAds();
     });
 }
-
 init();
 </script>
 </body>
