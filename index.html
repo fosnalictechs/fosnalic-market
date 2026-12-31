@@ -3,111 +3,195 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fosnalic Market | Websites, ICT, Coding, Design Offers</title>
-<meta name="description" content="Fosnalic Market: website offers, ICT repair, coding training, graphic design, networking and CCTV. Order on WhatsApp.">
-<link rel="icon" href="images/logo.png">
+<title>Fosnalic Market | Buy & Sell in Uganda</title>
+<meta name="description" content="Buy and sell phones, electronics, vehicles, property, jobs and services in Uganda.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--p:#2A4B7C;--s:#FF6B35;--a:#34D1BF;--d:#0B1220;--g:#F5F7FA;--t:#2D3748;--b:#E2E8F0}
+:root{--p:#2A4B7C;--s:#FF6B35;--g:#00A651;--bg:#F4F6F9;--t:#1F2937;--b:#E2E8F0}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
-html{scroll-behavior:smooth}body{background:var(--g);color:var(--t);line-height:1.65}
-.container{width:92%;max-width:1180px;margin:auto}section{padding:72px 0}
-header{position:fixed;top:0;width:100%;background:rgba(255,255,255,.97);z-index:99;box-shadow:0 2px 18px rgba(0,0,0,.06)}
-.navbar{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
-.logo{font-weight:900;color:var(--p);text-decoration:none;font-size:1.35rem}.logo span{color:var(--s)}
-.nav{display:flex;gap:22px;list-style:none}.nav a{color:var(--t);text-decoration:none;font-weight:650}
-.menu{display:none;font-size:1.5rem;cursor:pointer;color:var(--p)}
-.hero{min-height:100vh;display:flex;align-items:center;text-align:center;color:#fff;padding-top:90px;background:linear-gradient(135deg,rgba(11,18,32,.9),rgba(42,75,124,.85)),url('https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1800&q=80') center/cover}
-.badge{display:inline-block;background:var(--s);padding:7px 16px;border-radius:30px;font-weight:800;font-size:.85rem;margin-bottom:18px}
-.hero h1{font-size:3.4rem;line-height:1.08;margin-bottom:18px}.hero h1 span{color:var(--a)}
-.hero p{max-width:760px;margin:0 auto 28px;font-size:1.15rem;opacity:.92}
-.btn{display:inline-block;padding:13px 28px;border-radius:40px;background:linear-gradient(135deg,var(--p),var(--s));color:#fff;text-decoration:none;font-weight:800;border:0;cursor:pointer}
-.btn.wa{background:#25D366}.btn.out{background:transparent;border:2px solid #fff}
-.btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-.stats{display:flex;gap:34px;justify-content:center;flex-wrap:wrap;margin-top:38px}.stats b{font-size:1.8rem;display:block}
-h2{text-align:center;font-size:2.35rem;margin-bottom:8px}h2+p{text-align:center;color:#718096;max-width:700px;margin:0 auto 42px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:24px}
-.card{background:#fff;border:1px solid var(--b);border-radius:16px;padding:26px;box-shadow:0 10px 28px rgba(0,0,0,.07)}
-.card i{font-size:1.7rem;color:var(--s);margin-bottom:12px}.card h3{margin-bottom:8px}
-.price{font-size:1.65rem;font-weight:900;color:var(--p);margin:12px 0}
-.card ul{list-style:none;margin:14px 0 20px}.card li:before{content:'✓ ';color:var(--p);font-weight:900}
-.pop{border:3px solid var(--s);position:relative}.tag{position:absolute;top:-14px;right:18px;background:var(--s);color:#fff;padding:5px 13px;border-radius:20px;font-size:.75rem;font-weight:900}
-.dark{background:var(--d);color:#fff}.dark h2+p{color:rgba(255,255,255,.65)}
-.faq{background:#fff;border:1px solid var(--b);border-radius:12px;margin-bottom:12px;overflow:hidden}
-.faq-q{padding:17px 20px;font-weight:800;cursor:pointer;display:flex;justify-content:space-between}
-.faq-a{display:none;padding:0 20px 18px;color:#4A5568}.faq.open .faq-a{display:block}
-.cta{text-align:center;background:linear-gradient(135deg,var(--p),var(--s));color:#fff}
-footer{background:var(--d);color:rgba(255,255,255,.7);padding:42px 0;text-align:center}
-.float-wa{position:fixed;right:20px;bottom:20px;width:58px;height:58px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.8rem;text-decoration:none;box-shadow:0 10px 25px rgba(0,0,0,.25);z-index:99}
-@media(max-width:768px){.menu{display:block}.nav{position:fixed;top:62px;left:-100%;width:100%;background:#fff;flex-direction:column;text-align:center;padding:24px;transition:.3s}.nav.active{left:0}.hero h1{font-size:2.25rem}section{padding:56px 0}.btns .btn{width:85%}}
+body{background:var(--bg);color:var(--t);padding-bottom:72px}
+a{text-decoration:none;color:inherit}
+header{background:var(--p);color:#fff;position:sticky;top:0;z-index:50}
+.top{max-width:1180px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:14px}
+.logo{font-weight:900;font-size:1.25rem;white-space:nowrap}.logo span{color:var(--s)}
+.search{flex:1;display:flex;background:#fff;border-radius:10px;overflow:hidden}
+.search input{flex:1;border:0;padding:12px;outline:0;min-width:0}
+.search button{border:0;background:var(--s);color:#fff;padding:0 18px;font-weight:800;cursor:pointer}
+.post-btn{background:var(--g);color:#fff;padding:11px 18px;border-radius:10px;font-weight:900;white-space:nowrap}
+.wrap{max-width:1180px;margin:auto;padding:16px}
+.hero{background:linear-gradient(135deg,var(--p),#12263F);color:#fff;border-radius:16px;padding:28px 22px;margin-bottom:18px}
+.hero h1{font-size:1.9rem;line-height:1.15;margin-bottom:8px}.hero p{opacity:.85}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px;margin-bottom:22px}
+.cat{background:#fff;border:1px solid var(--b);border-radius:14px;padding:16px 8px;text-align:center;cursor:pointer;font-size:.82rem;font-weight:700}
+.cat i{display:block;font-size:1.45rem;color:var(--p);margin-bottom:8px}
+.cat.active{border-color:var(--s);color:var(--s)}.cat.active i{color:var(--s)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.filters select{padding:10px;border:1px solid var(--b);border-radius:10px;background:#fff}
+h2{margin:6px 0 14px;font-size:1.35rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--b);border-radius:14px;overflow:hidden;cursor:pointer}
+.card img{width:100%;height:135px;object-fit:cover;display:block;background:#ddd}
+.card-body{padding:11px}.price{color:var(--g);font-weight:900}
+.title{font-weight:650;font-size:.92rem;margin:3px 0;line-height:1.3}
+.meta{color:#718096;font-size:.78rem}
+.badge{display:inline-block;background:#FFF1E8;color:var(--s);font-size:.65rem;font-weight:900;padding:3px 8px;border-radius:20px;margin-bottom:5px}
+.empty{grid-column:1/-1;text-align:center;padding:45px;color:#718096;background:#fff;border-radius:14px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;z-index:50}
+.bottom a{flex:1;text-align:center;padding:9px 2px;font-size:.68rem;font-weight:700;color:#64748B}
+.bottom i{display:block;font-size:1.15rem;margin-bottom:3px}.bottom .sell{color:var(--g)}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;align-items:center;justify-content:center;padding:14px}
+.modal-box{background:#fff;border-radius:16px;max-width:520px;width:100%;overflow:hidden;max-height:92vh;overflow-y:auto}
+.modal-box img{width:100%;height:260px;object-fit:cover}.modal-body{padding:18px}
+.btn{display:block;text-align:center;padding:13px;border-radius:11px;font-weight:900;margin-top:10px;color:#fff}
+.btn.wa{background:#25D366}.btn.call{background:var(--p)}
+.close{float:right;background:#EEF2F7;border:0;width:34px;height:34px;border-radius:50%;cursor:pointer}
+footer{text-align:center;color:#718096;padding:28px 16px;font-size:.85rem}
+@media(max-width:640px){.post-btn{display:none}.logo{font-size:1.05rem}.hero h1{font-size:1.45rem}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card img{height:115px}}
 </style>
 </head>
 <body>
-<header><div class="container navbar">
+<header><div class="top">
 <a class="logo" href="#">FOSNALIC <span>MARKET</span></a>
-<div class="menu" id="menu"><i class="fas fa-bars"></i></div>
-<ul class="nav" id="nav">
-<li><a href="#offers">Offers</a></li><li><a href="#services">Services</a></li>
-<li><a href="#pricing">Pricing</a></li><li><a href="#work">Work</a></li>
-<li><a href="#faq">FAQ</a></li><li><a href="https://fosnalictechs.dpdns.org">Main Site</a></li>
-</ul></div></header>
+<div class="search"><input id="q" placeholder="Search phones, cars, rentals...">
+<button onclick="render()">Search</button></div>
+<a class="post-btn" href="post.html">+ Post Ad</a>
+</div></header>
 
-<section class="hero"><div class="container">
-<span class="badge">🔥 MEGA MARKET OFFERS</span>
-<h1>Websites, ICT & Coding<br><span>That Bring You Customers</span></h1>
-<p>Order a business website, repair your computer, learn coding, or get professional designs. Fast service, clear prices, order directly on WhatsApp.</p>
-<div class="btns">
-<a class="btn wa" target="_blank" href="https://wa.me/2567XXXXXXXX?text=Hello%20Fosnalic%20Market,%20I%20need%20help%20with..."><i class="fab fa-whatsapp"></i> Order on WhatsApp</a>
-<a class="btn out" href="#pricing">See Prices</a>
+<div class="wrap">
+<section class="hero"><h1>Buy & Sell in Uganda</h1>
+<p>Phones, electronics, vehicles, property, jobs and services near you.</p></section>
+<div class="cats" id="cats"></div>
+<div class="filters">
+<select id="district" onchange="render()">
+<option value="">All Districts</option><option>Kampala</option><option>Jinja</option>
+<option>Wakiso</option><option>Mbarara</option><option>Gulu</option><option>Mbale</option>
+</select>
+<select id="sort" onchange="render()">
+<option value="new">Newest first</option>
+<option value="low">Price: Low to High</option>
+<option value="high">Price: High to Low</option>
+</select>
 </div>
-<div class="stats"><div><b>500+</b>Clients</div><div><b>120+</b>Projects</div><div><b>24/7</b>Support</div></div>
-</div></section>
+<h2 id="heading">Latest Ads</h2>
+<div class="grid" id="grid"><div class="empty">Loading ads...</div></div>
+</div>
 
-<section id="offers"><div class="container">
-<h2>Hot Offers</h2><p>Bundles built to save you money.</p>
-<div class="grid">
-<div class="card"><i class="fas fa-globe"></i><h3>Business Starter</h3><p>Website + Logo + WhatsApp button + Google setup.</p><div class="price">Ask for Offer</div><a class="btn wa" target="_blank" href="https://wa.me/2567XXXXXXXX?text=I%20want%20the%20Business%20Starter%20offer">Claim Offer</a></div>
-<div class="card"><i class="fas fa-school"></i><h3>School Package</h3><p>School website, results, fees and student system guidance.</p><div class="price">Ask for Offer</div><a class="btn wa" target="_blank" href="https://wa.me/2567XXXXXXXX?text=I%20want%20the%20School%20Package">Claim Offer</a></div>
-<div class="card"><i class="fas fa-laptop-code"></i><h3>Coding Starter</h3><p>HTML, CSS, JavaScript and your first live website.</p><div class="price">Ask for Offer</div><a class="btn wa" target="_blank" href="https://wa.me/2567XXXXXXXX?text=I%20want%20to%20learn%20coding">Join Now</a></div>
-</div></div></section>
+<footer>Fosnalic Market • market.fosnalictechs.dpdns.org<br>
+Stay safe: meet in a public place, inspect before you pay.</footer>
 
-<section id="services" class="dark"><div class="container">
-<h2>Services You Can Order</h2><p>Tap a service, tell us your problem, get a quote.</p>
-<div class="grid">
-<div class="card"><i class="fas fa-tools"></i><h3>ICT Repair</h3><p>Windows, virus removal, formatting, data recovery, printers.</p></div>
-<div class="card"><i class="fas fa-code"></i><h3>Web & Software</h3><p>Business sites, school systems, billing and inventory systems.</p></div>
-<div class="card"><i class="fas fa-palette"></i><h3>Graphic Design</h3><p>Logos, posters, flyers, banners and social media designs.</p></div>
-<div class="card"><i class="fas fa-network-wired"></i><h3>Networking & CCTV</h3><p>WiFi, LAN, internet setup and camera installation.</p></div>
-<div class="card"><i class="fas fa-chalkboard-teacher"></i><h3>Training</h3><p>Computer basics, Office, coding and staff training.</p></div>
-<div class="card"><i class="fas fa-bullhorn"></i><h3>Online Marketing</h3><p>WhatsApp marketing setup, posters and business profiles.</p></div>
-</div></div></section>
+<nav class="bottom">
+<a href="#"><i class="fas fa-house"></i>Home</a>
+<a href="#" onclick="q.focus();return false"><i class="fas fa-magnifying-glass"></i>Search</a>
+<a class="sell" href="post.html"><i class="fas fa-circle-plus"></i>Sell</a>
+<a href="#" onclick="alert('Chat coming next');return false"><i class="fas fa-comments"></i>Chats</a>
+<a href="#" onclick="alert('Account coming next');return false"><i class="fas fa-user"></i>Account</a>
+</nav>
 
-<section id="pricing"><div class="container">
-<h2>Website Packages</h2><p>Choose a package. Final price depends on pages and features.</p>
-<div class="grid">
-<div class="card"><h3>Starter</h3><div class="price">UGX 350k+</div><ul><li>5 pages</li><li>Mobile friendly</li><li>WhatsApp button</li><li>Contact form</li></ul><a class="btn" target="_blank" href="https://wa.me/2567XXXXXXXX?text=I%20want%20the%20Starter%20website%20package">Choose Starter</a></div>
-<div class="card pop"><span class="tag">POPULAR</span><h3>Business</h3><div class="price">UGX 650k+</div><ul><li>10 pages</li><li>Logo + posters</li><li>Google Maps + SEO</li><li>Gallery / portfolio</li></ul><a class="btn" target="_blank" href="https://wa.me/2567XXXXXXXX?text=I%20want%20the%20Business%20website%20package">Choose Business</a></div>
-<div class="card"><h3>Premium / System</h3><div class="price">UGX 1.2M+</div><ul><li>Login dashboard</li><li>Database system</li><li>Reports</li><li>Training included</li></ul><a class="btn" target="_blank" href="https://wa.me/2567XXXXXXXX?text=I%20want%20a%20Premium%20website%20or%20system">Choose Premium</a></div>
-</div></div></section>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+<div class="modal-box"><img id="mImg" alt="">
+<div class="modal-body">
+<button class="close" onclick="closeModal()">✕</button>
+<div class="price" id="mPrice"></div><h3 id="mTitle"></h3>
+<p class="meta" id="mMeta"></p><p id="mDesc" style="margin-top:10px"></p>
+<a class="btn wa" id="mWa" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp Seller</a>
+<p class="meta" style="margin-top:12px">Safety tip: Do not pay before seeing the item.</p>
+</div></div></div>
 
-<section id="work"><div class="container">
-<h2>Recent Work</h2><p>Websites, systems and designs for real clients.</p>
-<div class="grid">
-<div class="card"><h3>School Management System</h3><p>Fees, marks, attendance and reports.</p></div>
-<div class="card"><h3>Business Website</h3><p>Responsive site with WhatsApp ordering.</p></div>
-<div class="card"><h3>Design Pack</h3><p>Logo, posters and business cards.</p></div>
-</div></div></section>
+<script>
+const SUPABASE_URL = "https://lqqbvzttjstchkjfajwj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_OD5wXFcYixFPoaQuRXcMoA_DIBcjRM7";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-<section id="faq"><div class="container">
-<h2>Questions</h2><p>Quick answers before you order.</p>
-<div class="faq"><div class="faq-q">How do I order? <span>+</span></div><div class="faq-a">Tap any WhatsApp button, tell us what you need, we confirm price and time.</div></div>
-<div class="faq"><div class="faq-q">How long does a website take? <span>+</span></div><div class="faq-a">Starter sites can be ready in a few days after we receive your text and photos.</div></div>
-<div class="faq"><div class="faq-q">Do you help with domain and hosting? <span>+</span></div><div class="faq-a">Yes, setup and guidance are included in Business and Premium packages.</div></div>
-</div></section>
+let CATEGORIES = [["All","fa-border-all"]];
+let ADS = [];
+let activeCat = "All";
+const fmt = n => n == null ? "Price on request" : "UGX " + Number(n).toLocaleString();
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-<section class="cta"><div class="container">
-<h2>Ready to Start?</h2><p style="color:#fff">Send one WhatsApp message and get a free quote.</p>
-<a class="btn wa" target="_blank" href="https://wa.me/256740495806?text=Hello,%20I%20need%20a%20free%20quote">Get Free Quote</a>
+const SAMPLE = [
+ {title:"Samsung Galaxy A15 128GB",price:520000,cat:"Phones & Tablets",district:"Kampala",city:"Kampala",badge:"SAMPLE",img:"https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=600&q=70",desc:"Sample ad. Real approved ads will replace samples."},
+ {title:"Toyota Wish 2012 Automatic",price:24500000,cat:"Vehicles",district:"Jinja",city:"Jinja",badge:"SAMPLE",img:"https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=600&q=70",desc:"Sample ad. Real approved ads will replace samples."},
+ {title:"2 Bedroom House for Rent",price:600000,cat:"Property for Rent",district:"Jinja",city:"Bugembe",badge:"SAMPLE",img:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=600&q=70",desc:"Sample ad. Real approved ads will replace samples."},
+ {title:"HP Laptop Core i5 8GB RAM",price:950000,cat:"Computers",district:"Kampala",city:"Kampala",badge:"SAMPLE",img:"https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=600&q=70",desc:"Sample ad. Real approved ads will replace samples."}
+];
+
+async function loadData(){
+  const { data: cats } = await client.from("categories")
+    .select("name,icon").eq("is_active", true)
+    .is("parent_id", null).order("sort_order");
+  if (cats?.length) CATEGORIES = [["All","fa-border-all"],
+    ...cats.map(c => [c.name, c.icon || "fa-box"])];
+
+  const { data, error } = await client.from("listings")
+    .select("id,title,description,price,district,city,boost_type,created_at,categories(name),listing_images(storage_path,sort_order)")
+    .order("created_at", { ascending:false }).limit(60);
+
+  if (error || !data?.length) { ADS = SAMPLE; render(); return; }
+
+  ADS = data.map(a => {
+    const imgs = (a.listing_images || []).sort((x,y)=>x.sort_order-y.sort_order);
+    return {
+      title:a.title, price:a.price, desc:a.description,
+      cat:a.categories?.name || "Other",
+      district:a.district || "", city:a.city || a.district || "",
+      badge:a.boost_type !== "none" ? a.boost_type.toUpperCase() : "",
+      img: imgs.length
+        ? client.storage.from("listing-images").getPublicUrl(imgs[0].storage_path).data.publicUrl
+        : "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=70"
+    };
+  });
+  render();
+}
+
+function render(){
+  cats.innerHTML = CATEGORIES.map(([name,icon]) =>
+    `<div class="cat ${name===activeCat?'active':''}" data-cat="${esc(name)}">
+     <i class="fas ${esc(icon)}"></i>${esc(name)}</div>`).join("");
+  document.querySelectorAll(".cat").forEach(el =>
+    el.onclick = () => { activeCat = el.dataset.cat; render(); });
+
+  const query = q.value.trim().toLowerCase();
+  let list = ADS.filter(a =>
+    (activeCat==="All" || a.cat===activeCat) &&
+    (!district.value || a.district===district.value) &&
+    (!query || (a.title+" "+a.cat+" "+a.district).toLowerCase().includes(query)));
+  if (sort.value==="low") list = [...list].sort((a,b)=>(a.price??1e18)-(b.price??1e18));
+  if (sort.value==="high") list = [...list].sort((a,b)=>(b.price??0)-(a.price??0));
+
+  heading.textContent = activeCat==="All" ? "Latest Ads" : activeCat;
+  grid.innerHTML = list.length ? list.map(a => `
+    <article class="card" data-i="${ADS.indexOf(a)}">
+      <img src="${esc(a.img)}" alt="${esc(a.title)}" loading="lazy">
+      <div class="card-body">
+        ${a.badge ? `<span class="badge">${esc(a.badge)}</span>` : ""}
+        <div class="price">${fmt(a.price)}</div>
+        <div class="title">${esc(a.title)}</div>
+        <div class="meta"><i class="fas fa-location-dot"></i> ${esc(a.city)}, ${esc(a.district)}</div>
+      </div>
+    </article>`).join("")
+    : `<div class="empty">No ads found. Try another search.</div>`;
+  document.querySelectorAll(".card").forEach(el =>
+    el.onclick = () => openAd(Number(el.dataset.i)));
+}
+
+function openAd(i){
+  const a = ADS[i];
+  mImg.src = a.img; mPrice.textContent = fmt(a.price);
+  mTitle.textContent = a.title;
+  mMeta.textContent = a.cat + " • " + a.city + ", " + a.district;
+  mDesc.textContent = a.desc || "";
+  mWa.href = "https://wa.me/2567XXXXXXXX?text=" +
+    encodeURIComponent("Hello, is this still available? " + a.title);
+  modal.style.display = "flex";
+}
+function closeModal(){ modal.style.display = "none"; }
+q.addEventListener("input", render);
+loadData();
+</script>
+</body>
+</html>.me/256740495806?text=Hello,%20I%20need%20a%20free%20quote">Get Free Quote</a>
 </div></section>
 
 <footer><div class="container">
