@@ -9,222 +9,246 @@
 <style>
 :root{--p:#2A4B7C;--s:#FF6B35;--g:#00A651;--r:#DC2626;--bg:#F4F6F9;--b:#E2E8F0}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
-body{background:var(--bg);color:#1F2937;padding-bottom:82px}
+body{background:var(--bg);color:#1F2937;padding-bottom:40px}
 header{background:var(--p);color:#fff;padding:14px 16px}
 header a{color:#fff;text-decoration:none;font-weight:900}header span{color:var(--s)}
-.wrap{max-width:900px;margin:auto;padding:16px}
-.card{background:#fff;border:1px solid var(--b);border-radius:16px;padding:18px;margin-bottom:14px}
-h1{font-size:1.4rem;margin-bottom:6px}.sub{color:#718096;margin-bottom:16px;font-size:.92rem}
-label{display:block;font-weight:700;font-size:.88rem;margin:12px 0 6px}
-input,textarea{width:100%;padding:12px;border:1px solid var(--b);border-radius:10px;font-size:1rem}
-textarea{min-height:90px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.btn{padding:11px 16px;border:0;border-radius:10px;font-weight:900;cursor:pointer;color:#fff}
-.btn.blue{background:var(--p);width:100%;margin-top:14px}
-.btn.ghost{background:#fff;color:var(--p);border:1px solid var(--p);width:100%;margin-top:10px}
-.btn.green{background:var(--g);flex:1}
-.btn.orange{background:var(--s);flex:1}
-.btn.red{background:var(--r);flex:1}
-.btn.grey{background:#EEF2F7;color:#1F2937}
-.msg{display:none;padding:12px;border-radius:10px;margin-bottom:14px}
+.wrap{max-width:720px;margin:auto;padding:16px}
+.card{background:#fff;border:1px solid var(--b);border-radius:16px;padding:20px;margin-bottom:16px}
+h1{font-size:1.4rem;margin-bottom:14px}h2{font-size:1.1rem;margin-bottom:12px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{flex:1;padding:12px;border:1px solid var(--b);background:#fff;border-radius:11px;font-weight:900;cursor:pointer}
+.tabs button.active{background:var(--p);color:#fff;border-color:var(--p)}
+label{display:block;font-weight:700;font-size:.88rem;margin:13px 0 6px}
+input{width:100%;padding:12px;border:1px solid var(--b);border-radius:10px;font-size:1rem}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:11px;font-weight:900;cursor:pointer;margin-top:16px;text-align:center;text-decoration:none}
+.btn.primary{background:var(--g);color:#fff}.btn.blue{background:var(--p);color:#fff}
+.btn.orange{background:var(--s);color:#fff}.btn.red{background:var(--r);color:#fff}
+.btn.grey{background:#EEF2F7;color:#1F2937}.btn:disabled{opacity:.55}
+.msg{display:none;padding:12px;border-radius:10px;margin-bottom:14px;line-height:1.45}
 .msg.err{display:block;background:#FEE2E2;color:#991B1B}
 .msg.ok{display:block;background:#DCFCE7;color:#166534}
-.ad{display:flex;gap:14px}
-.ad img{width:120px;height:120px;object-fit:cover;border-radius:12px;background:#ddd;flex-shrink:0}
-.price{color:var(--g);font-weight:900}
-.meta{color:#718096;font-size:.85rem;margin:4px 0}
-.badge{display:inline-block;font-size:.68rem;font-weight:900;padding:3px 9px;border-radius:20px;background:#FFF7ED;color:var(--s)}
-.badge.approved{background:#DCFCE7;color:#166534}
-.badge.rejected{background:#FEE2E2;color:#991B1B}
-.badge.sold{background:#E0E7FF;color:#3730A3}
-.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.empty{text-align:center;padding:40px;color:#718096}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;z-index:50}
-.bottom a{flex:1;text-align:center;padding:9px 2px;font-size:.68rem;font-weight:700;color:#64748B;text-decoration:none}
-.bottom i{display:block;font-size:1.15rem;margin-bottom:3px}.bottom .sell{color:var(--g)}
-@media(max-width:560px){.row{grid-template-columns:1fr}.ad{flex-direction:column}.ad img{width:100%;height:190px}}
+.ad{border:1px solid var(--b);border-radius:13px;padding:14px;margin-bottom:12px}
+.ad .price{color:var(--g);font-weight:900}
+.status{display:inline-block;font-size:.68rem;font-weight:900;padding:3px 9px;border-radius:20px;background:#FFF7ED;color:#9A3412}
+.ad-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ad-actions .btn{flex:1;margin-top:0;padding:10px;font-size:.85rem;min-width:100px}
+.small{color:#718096;font-size:.85rem}
 </style>
 </head>
 <body>
 <header><a href="index.html">← FOSNALIC <span>MARKET</span></a></header>
 
 <div class="wrap">
-<h1>My Account</h1>
-<p class="sub">Your profile and your ads.</p>
-<div class="msg" id="msg"></div>
+  <h1>My Account</h1>
+  <div class="msg" id="msg"></div>
 
-<section class="card" id="authCard">
-  <label>Full name (new account only)</label>
-  <input id="name" autocomplete="name" placeholder="Your name">
-  <label>Email</label>
-  <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
-  <label>Password</label>
-  <input id="password" type="password" autocomplete="current-password" placeholder="Password">
-  <button class="btn blue" id="loginBtn">Log In</button>
-  <button class="btn ghost" id="signupBtn">Create Account</button>
-</section>
+  <section class="card" id="authCard">
+    <div class="tabs">
+      <button type="button" id="tabLogin" class="active">Log In</button>
+      <button type="button" id="tabSignup">Create Account</button>
+    </div>
 
-<section id="panel" style="display:none">
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
-      <div><b id="who"></b><div class="meta" id="whoEmail"></div></div>
-      <button class="btn grey" id="logoutBtn">Sign Out</button>
+    <div id="signupFields" style="display:none">
+      <label>Full Name</label>
+      <input id="fullName" placeholder="Your name" autocomplete="name">
+      <label>Phone Number</label>
+      <input id="phone" placeholder="07XX XXX XXX" autocomplete="tel">
+      <label>WhatsApp Number</label>
+      <input id="whatsapp" placeholder="07XX XXX XXX">
     </div>
-    <div class="row">
-      <div><label>Phone</label><input id="phone" placeholder="07XXXXXXXX"></div>
-      <div><label>WhatsApp</label><input id="whatsapp" placeholder="07XXXXXXXX"></div>
-    </div>
-    <div class="row">
-      <div><label>District</label><input id="district" placeholder="Jinja"></div>
-      <div><label>Town / Area</label><input id="city" placeholder="Bugembe"></div>
-    </div>
-    <label>About you / your shop</label>
-    <textarea id="bio" placeholder="Tell buyers about your shop..."></textarea>
-    <button class="btn blue" id="saveProfileBtn">Save Profile</button>
-  </div>
 
-  <div style="display:flex;justify-content:space-between;align-items:center;margin:20px 0 12px">
+    <label>Email</label>
+    <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Minimum 6 characters" autocomplete="current-password">
+
+    <button type="button" class="btn primary" id="authBtn">Log In</button>
+    <p class="small" style="margin-top:12px" id="authHint">
+      No account? Tap Create Account above.
+    </p>
+  </section>
+
+  <section class="card" id="profileCard" style="display:none">
+    <h2>My Profile</h2>
+    <p class="small" id="userEmail"></p>
+    <label>Full Name</label>
+    <input id="pName">
+    <label>Phone Number</label>
+    <input id="pPhone" placeholder="07XX XXX XXX">
+    <label>WhatsApp Number</label>
+    <input id="pWhatsapp" placeholder="07XX XXX XXX">
+    <button type="button" class="btn blue" id="saveProfileBtn">Save Profile</button>
+    <a class="btn primary" href="post.html">+ Post New Ad</a>
+    <a class="btn orange" href="chat.html">My Chats</a>
+    <button type="button" class="btn grey" id="logoutBtn">Log Out</button>
+  </section>
+
+  <section class="card" id="adsCard" style="display:none">
     <h2>My Ads</h2>
-    <a href="post.html" class="btn green" style="text-decoration:none">+ Post Ad</a>
-  </div>
-  <div id="list"><div class="card empty">Loading your ads...</div></div>
-</section>
+    <div id="myAds"><p class="small">Loading...</p></div>
+  </section>
 </div>
-
-<nav class="bottom">
-<a href="index.html"><i class="fas fa-house"></i>Home</a>
-<a href="index.html"><i class="fas fa-magnifying-glass"></i>Search</a>
-<a class="sell" href="post.html"><i class="fas fa-circle-plus"></i>Sell</a>
-<a href="#" onclick="alert('Chat coming next');return false"><i class="fas fa-comments"></i>Chats</a>
-<a href="account.html"><i class="fas fa-user"></i>Account</a>
-</nav>
 
 <script>
 const SUPABASE_URL = "https://lqqbvzttjstchkjfajwj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_OD5wXFcYixFPoaQuRXcMoA_DIBcjRM7";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let user = null;
 const $ = id => document.getElementById(id);
-const fmt = n => n == null ? "Price on request" : "UGX " + Number(n).toLocaleString();
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n == null ? "Price on request"
+  : "UGX " + Number(n).toLocaleString();
 
-function show(text, ok=false){
-  msg.textContent = text;
-  msg.className = "msg " + (ok ? "ok" : "err");
+let mode = "login";
+let user = null;
+
+function show(text, type="err"){
+  $("msg").textContent = text;
+  $("msg").className = "msg " + type;
   window.scrollTo({top:0, behavior:"smooth"});
 }
 
-async function refreshUser(){
+function setMode(next){
+  mode = next;
+  $("tabLogin").classList.toggle("active", mode === "login");
+  $("tabSignup").classList.toggle("active", mode === "signup");
+  $("signupFields").style.display = mode === "signup" ? "block" : "none";
+  $("authBtn").textContent = mode === "signup" ? "Create Account" : "Log In";
+  $("authHint").textContent = mode === "signup"
+    ? "Use a real email. You may need to confirm it before logging in."
+    : "No account? Tap Create Account above.";
+  $("msg").className = "msg";
+}
+$("tabLogin").onclick = () => setMode("login");
+$("tabSignup").onclick = () => setMode("signup");
+
+$("authBtn").onclick = async () => {
+  const email = $("email").value.trim().toLowerCase();
+  const password = $("password").value;
+  if (!email.includes("@")) return show("Enter a correct email address.");
+  if (password.length < 6) return show("Password must be at least 6 characters.");
+
+  $("authBtn").disabled = true;
+  $("authBtn").textContent = "Please wait...";
+  try {
+    if (mode === "signup") {
+      const name = $("fullName").value.trim();
+      const phone = $("phone").value.trim();
+      const whatsapp = $("whatsapp").value.trim() || phone;
+      if (!name) throw new Error("Enter your full name.");
+      if (!phone) throw new Error("Enter your phone number.");
+
+      const { data, error } = await client.auth.signUp({
+        email, password,
+        options: { data: { full_name: name, phone, whatsapp } }
+      });
+      if (error) throw error;
+
+      if (data.session) {
+        show("✅ Account created. You are logged in.", "ok");
+        await init();
+      } else {
+        show("✅ Account created. Check your email and tap the confirmation link, then log in here.", "ok");
+        setMode("login");
+      }
+    } else {
+      const { error } = await client.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      show("✅ Logged in.", "ok");
+      await init();
+    }
+  } catch (e) {
+    let text = e.message || "Something failed. Try again.";
+    if (/already registered/i.test(text))
+      text = "That email already has an account. Tap Log In instead.";
+    if (/confirm/i.test(text))
+      text = "Confirm your email first. Check inbox and spam folder.";
+    if (/invalid login/i.test(text))
+      text = "Wrong email or password.";
+    show(text);
+  } finally {
+    $("authBtn").disabled = false;
+    $("authBtn").textContent = mode === "signup" ? "Create Account" : "Log In";
+  }
+};
+
+$("password").addEventListener("keydown", e => {
+  if (e.key === "Enter") $("authBtn").click();
+});
+
+async function init(){
   const { data } = await client.auth.getSession();
   user = data.session?.user || null;
-  authCard.style.display = user ? "none" : "block";
-  panel.style.display = user ? "block" : "none";
+  $("authCard").style.display = user ? "none" : "block";
+  $("profileCard").style.display = user ? "block" : "none";
+  $("adsCard").style.display = user ? "block" : "none";
   if (!user) return;
-  who.textContent = "👋 " + (user.user_metadata?.full_name || "Seller");
-  whoEmail.textContent = user.email;
-  const { data: p } = await client.from("profiles")
-    .select("phone,whatsapp,district,city,bio").eq("id", user.id).single();
-  if (p){
-    phone.value = p.phone || ""; whatsapp.value = p.whatsapp || "";
-    district.value = p.district || ""; city.value = p.city || "";
-    bio.value = p.bio || "";
-  }
+
+  $("userEmail").textContent = user.email;
+  const { data: profile } = await client.from("profiles")
+    .select("full_name,phone,whatsapp").eq("id", user.id).maybeSingle();
+  $("pName").value = profile?.full_name || user.user_metadata?.full_name || "";
+  $("pPhone").value = profile?.phone || user.user_metadata?.phone || "";
+  $("pWhatsapp").value = profile?.whatsapp || user.user_metadata?.whatsapp || "";
   loadMyAds();
 }
 
-loginBtn.onclick = async () => {
-  const { error } = await client.auth.signInWithPassword({
-    email: email.value.trim(), password: password.value });
-  if (error) return show(error.message);
-  show("Logged in.", true); refreshUser();
-};
-signupBtn.onclick = async () => {
-  if (!name.value.trim()) return show("Enter your full name.");
-  const { data, error } = await client.auth.signUp({
-    email: email.value.trim(), password: password.value,
-    options:{ data:{ full_name:name.value.trim() } } });
-  if (error) return show(error.message);
-  if (!data.session) return show("Account created. Verify email, then log in.", true);
-  refreshUser();
-};
-logoutBtn.onclick = async () => { await client.auth.signOut(); refreshUser(); };
-
-saveProfileBtn.onclick = async () => {
+$("saveProfileBtn").onclick = async () => {
   const { error } = await client.from("profiles").update({
-    phone: phone.value.trim(), whatsapp: whatsapp.value.trim(),
-    district: district.value.trim(), city: city.value.trim(),
-    bio: bio.value.trim()
+    full_name: $("pName").value.trim(),
+    phone: $("pPhone").value.trim(),
+    whatsapp: $("pWhatsapp").value.trim()
   }).eq("id", user.id);
   if (error) return show(error.message);
-  show("✅ Profile saved.", true);
+  show("✅ Profile saved. Buyers will see this phone and WhatsApp.", "ok");
+};
+
+$("logoutBtn").onclick = async () => {
+  await client.auth.signOut();
+  location.reload();
 };
 
 async function loadMyAds(){
   const { data, error } = await client.from("listings")
-    .select("id,title,description,price,district,city,status,rejection_reason,created_at,categories(name),listing_images(storage_path,sort_order)")
+    .select("id,title,price,status,expires_at,created_at")
     .eq("seller_id", user.id)
     .order("created_at", { ascending:false });
   if (error) return show(error.message);
-  if (!data.length){
-    list.innerHTML = `<div class="card empty">You have no ads yet.<br><br>
-      <a href="post.html" style="color:var(--g);font-weight:900">Post your first ad</a></div>`;
-    return;
-  }
-  list.innerHTML = data.map(a => {
-    const imgs = (a.listing_images||[]).sort((x,y)=>x.sort_order-y.sort_order);
-    const img = imgs.length
-      ? client.storage.from("listing-images").getPublicUrl(imgs[0].storage_path).data.publicUrl
-      : "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=70";
-    return `<article class="card">
-      <div class="ad">
-        <img src="${esc(img)}" alt="">
-        <div>
-          <span class="badge ${esc(a.status)}">${esc(a.status.toUpperCase())}</span>
-          <div class="price">${fmt(a.price)}</div>
-          <h3>${esc(a.title)}</h3>
-          <p class="meta">${esc(a.categories?.name||"Other")} • ${esc(a.city||"")}, ${esc(a.district||"")}</p>
-          ${a.status==="rejected" && a.rejection_reason
-            ? `<p class="meta" style="color:#991B1B">Reason: ${esc(a.rejection_reason)}</p>` : ""}
-          <p class="meta">${new Date(a.created_at).toLocaleDateString()}</p>
-        </div>
+  $("myAds").innerHTML = data.length ? data.map(a => `
+    <div class="ad">
+      <span class="status">${esc(a.status.toUpperCase())}</span>
+      <div class="price">${fmt(a.price)}</div>
+      <b>${esc(a.title)}</b>
+      <div class="small">Expires: ${new Date(a.expires_at).toLocaleDateString()}</div>
+      <div class="ad-actions">
+        <a class="btn orange" href="edit.html?id=${a.id}">Edit Ad</a>
+        <button type="button" class="btn blue" data-sold="${a.id}">Mark Sold</button>
+        <button type="button" class="btn red" data-del="${a.id}">Delete</button>
       </div>
-      <div class="actions">
-        ${a.status==="approved"
-          ? `<button class="btn green" data-sold="${a.id}">Mark Sold</button>` : ""}
-        <a class="btn orange" style="text-decoration:none;text-align:center" href="edit.html?id=${a.id}">Edit Ad</a>
-        <button class="btn red" data-del="${a.id}">Delete</button>
-      </div>
-    </article>`;
-  }).join("");
+    </div>`).join("")
+    : `<p class="small">No ads yet. Tap Post New Ad.</p>`;
 
-  list.querySelectorAll("[data-sold]").forEach(b => b.onclick = async () => {
-    const { error } = await client.rpc("seller_mark_sold", { target_listing:b.dataset.sold });
-    if (error) return show(error.message);
-    show("Marked as sold.", true); loadMyAds();
-  });
+  $("myAds").querySelectorAll("[data-sold]").forEach(btn =>
+    btn.onclick = async () => {
+      const { error } = await client.from("listings")
+        .update({ status:"sold" }).eq("id", btn.dataset.sold);
+      if (error) return show(error.message);
+      show("Marked as sold.", "ok");
+      loadMyAds();
+    });
 
-  list.querySelectorAll("[data-edit]").forEach(b => b.onclick = async () => {
-    const price = prompt("New price in UGX:");
-    if (price === null) return;
-    const { error } = await client.from("listings")
-      .update({ price:Number(price) }).eq("id", b.dataset.edit);
-    if (error) return show(error.message);
-    show("Price updated. Approved ads go back to pending for re-approval.", true);
-    loadMyAds();
-  });
-
-  list.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
-    if (!confirm("Delete this ad permanently?")) return;
-    const { error } = await client.from("listings")
-      .delete().eq("id", b.dataset.del);
-    if (error) return show(error.message);
-    show("Ad deleted.", true); loadMyAds();
-  });
+  $("myAds").querySelectorAll("[data-del]").forEach(btn =>
+    btn.onclick = async () => {
+      if (!confirm("Delete this ad permanently?")) return;
+      const { error } = await client.from("listings")
+        .delete().eq("id", btn.dataset.del);
+      if (error) return show(error.message);
+      show("Ad deleted.", "ok");
+      loadMyAds();
+    });
 }
 
-client.auth.onAuthStateChange(() => refreshUser());
-refreshUser();
+init();
 </script>
 </body>
 </html>
