@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Ad | Fosnalic Market</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--p:#2A4B7C;--s:#FF6B35;--g:#00A651;--r:#DC2626;--bg:#F4F6F9;--b:#E2E8F0}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:var(--bg);color:#1F2937;padding-bottom:40px}
+header{background:var(--p);color:#fff;padding:14px 16px}
+header a{color:#fff;text-decoration:none;font-weight:900}header span{color:var(--s)}
+.wrap{max-width:720px;margin:auto;padding:16px}
+.card{background:#fff;border:1px solid var(--b);border-radius:16px;padding:20px;margin-bottom:16px}
+h1{font-size:1.4rem;margin-bottom:6px}.sub{color:#718096;margin-bottom:16px;font-size:.92rem}
+label{display:block;font-weight:700;font-size:.88rem;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--b);border-radius:10px;font-size:1rem;background:#fff}
+textarea{min-height:110px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{width:100%;padding:14px;border:0;border-radius:11px;font-weight:900;cursor:pointer;margin-top:16px}
+.btn.primary{background:var(--g);color:#fff}.btn:disabled{opacity:.55}
+.msg{display:none;padding:12px;border-radius:10px;margin-bottom:14px}
+.msg.err{display:block;background:#FEE2E2;color:#991B1B}
+.msg.ok{display:block;background:#DCFCE7;color:#166534}
+.msg.warn{display:block;background:#FFF7ED;color:#9A3412}
+.photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.photo{position:relative}
+.photo img{width:104px;height:104px;object-fit:cover;border-radius:10px;border:1px solid var(--b);display:block}
+.photo button{position:absolute;top:5px;right:5px;background:var(--r);color:#fff;border:0;
+width:28px;height:28px;border-radius:50%;cursor:pointer;font-weight:900}
+.small{font-size:.82rem;color:#718096}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a href="account.html">← FOSNALIC <span>MARKET</span></a></header>
+
+<div class="wrap">
+<h1>Edit Ad</h1>
+<p class="sub">Saving an approved ad sends it back to admin for approval.</p>
+<div class="msg" id="msg"></div>
+
+<section class="card" id="formCard" style="display:none">
+  <div class="msg warn" id="statusMsg"></div>
+
+  <label>Category</label>
+  <select id="category"></select>
+  <div id="dynamicFields"></div>
+
+  <label>Title</label>
+  <input id="title" maxlength="120">
+  <label>Description</label>
+  <textarea id="description"></textarea>
+
+  <div class="row">
+    <div><label>Price (UGX)</label><input id="price" type="number" min="0"></div>
+    <div><label>Condition</label>
+      <select id="condition">
+        <option value="">Select</option><option value="new">New</option>
+        <option value="used">Used</option><option value="refurbished">Refurbished</option>
+      </select>
+    </div>
+  </div>
+  <label style="font-weight:500">
+    <input type="checkbox" id="negotiable" style="width:auto"> Price is negotiable
+  </label>
+
+  <div class="row">
+    <div><label>District</label>
+      <select id="district">
+        <option>Kampala</option><option>Jinja</option><option>Wakiso</option>
+        <option>Mbarara</option><option>Gulu</option><option>Mbale</option><option>Other</option>
+      </select>
+    </div>
+    <div><label>Town / Area</label><input id="city"></div>
+  </div>
+
+  <label>Current Photos</label>
+  <div class="photos" id="currentPhotos"></div>
+  <p class="small">Tap ✕ to delete a photo.</p>
+
+  <label>Add New Photos</label>
+  <input id="photos" type="file" accept="image/*" multiple>
+  <div class="photos" id="previews"></div>
+  <p class="small">Maximum 6 photos total. New photos are compressed automatically.</p>
+
+  <button class="btn primary" id="saveBtn">Save Changes</button>
+</section>
+</div>
+
+<script>
+const SUPABASE_URL = "https://lqqbvzttjstchkjfajwj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_OD5wXFcYixFPoaQuRXcMoA_DIBcjRM7";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const listingId = new URLSearchParams(location.search).get("id");
+let user = null, listing = null, fields = [], images = [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function show(text, type="err"){
+  msg.textContent = text;
+  msg.className = "msg " + type;
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+async function init(){
+  if (!listingId) return show("No ad selected. Go back to My Account.");
+  const { data } = await client.auth.getSession();
+  user = data.session?.user || null;
+  if (!user){
+    show("Log in first from My Account.");
+    setTimeout(() => location.href = "account.html", 1500);
+    return;
+  }
+
+  const { data: cats } = await client.from("categories")
+    .select("id,name").eq("is_active", true)
+    .is("parent_id", null).order("sort_order");
+  category.innerHTML = (cats||[]).map(c =>
+    `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+
+  const { data: ad, error } = await client.from("listings")
+    .select("*").eq("id", listingId).eq("seller_id", user.id).single();
+  if (error || !ad) return show("Ad not found, or it is not your ad.");
+  listing = ad;
+
+  category.value = ad.category_id;
+  title.value = ad.title || "";
+  description.value = ad.description || "";
+  price.value = ad.price ?? "";
+  condition.value = ad.condition || "";
+  negotiable.checked = !!ad.negotiable;
+  district.value = ad.district || "Kampala";
+  city.value = ad.city || "";
+  statusMsg.textContent = "Current status: " + ad.status.toUpperCase() +
+    (ad.status === "approved" ? ". Saving will send it back to admin." : "");
+
+  await loadFields(ad.attributes || {});
+  await loadImages();
+  formCard.style.display = "block";
+}
+
+async function loadFields(values){
+  dynamicFields.innerHTML = ""; fields = [];
+  const { data } = await client.from("category_fields")
+    .select("*").eq("category_id", category.value).order("sort_order");
+  fields = data || [];
+  dynamicFields.innerHTML = fields.map(f => {
+    const v = values[f.key] ?? "";
+    const req = f.required ? " *" : "";
+    if (f.field_type === "select")
+      return `<label>${esc(f.label)}${req}</label>
+        <select data-key="${esc(f.key)}">
+          <option value="">Select</option>
+          ${(f.options||[]).map(o =>
+            `<option ${String(v)===o?"selected":""}>${esc(o)}</option>`).join("")}
+        </select>`;
+    if (f.field_type === "boolean")
+      return `<label>${esc(f.label)}${req}</label>
+        <select data-key="${esc(f.key)}">
+          <option value="">Select</option>
+          <option value="true" ${v===true?"selected":""}>Yes</option>
+          <option value="false" ${v===false?"selected":""}>No</option>
+        </select>`;
+    return `<label>${esc(f.label)}${req}</label>
+      <input data-key="${esc(f.key)}"
+        type="${f.field_type==="number"?"number":"text"}"
+        value="${esc(v)}">`;
+  }).join("");
+}
+category.onchange = () => loadFields({});
+
+async function loadImages(){
+  const { data } = await client.from("listing_images")
+    .select("*").eq("listing_id", listingId).order("sort_order");
+  images = data || [];
+  currentPhotos.innerHTML = images.length ? images.map(im => {
+    const url = client.storage.from("listing-images")
+      .getPublicUrl(im.storage_path).data.publicUrl;
+    return `<div class="photo">
+      <img src="${esc(url)}" alt="">
+      <button data-del-img="${im.id}" data-path="${esc(im.storage_path)}">✕</button>
+    </div>`;
+  }).join("") : `<p class="small">No photos yet.</p>`;
+
+  currentPhotos.querySelectorAll("[data-del-img]").forEach(btn => {
+    btn.onclick = async () => {
+      if (!confirm("Delete this photo?")) return;
+      await client.storage.from("listing-images").remove([btn.dataset.path]);
+      const { error } = await client.from("listing_images")
+        .delete().eq("id", btn.dataset.delImg);
+      if (error) return show(error.message);
+      show("Photo deleted.", "ok");
+      loadImages();
+    };
+  });
+}
+
+photos.onchange = () => {
+  previews.innerHTML = [...photos.files].map(f =>
+    `<div class="photo"><img src="${URL.createObjectURL(f)}" alt=""></div>`).join("");
+};
+
+function compress(file){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(b => b ? resolve(b) : reject(new Error("Compression failed")),
+        "image/webp", 0.78);
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+saveBtn.onclick = async () => {
+  try {
+    if (title.value.trim().length < 3) return show("Enter a proper title.");
+    const newFiles = [...photos.files];
+    if (images.length + newFiles.length > 6)
+      return show("Maximum 6 photos total. Delete some first.");
+
+    const attributes = {};
+    for (const f of fields){
+      const el = dynamicFields.querySelector(`[data-key="${f.key}"]`);
+      const v = el?.value.trim();
+      if (f.required && !v) return show("Fill required field: " + f.label);
+      if (v) attributes[f.key] =
+        f.field_type === "number" ? Number(v) :
+        f.field_type === "boolean" ? v === "true" : v;
+    }
+
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving...";
+
+    for (let i = 0; i < newFiles.length; i++){
+      const blob = await compress(newFiles[i]);
+      const path = `${user.id}/${listingId}/${Date.now()}-${i}.webp`;
+      const { error: upError } = await client.storage
+        .from("listing-images").upload(path, blob, { contentType:"image/webp" });
+      if (upError) throw upError;
+      const { error: imgError } = await client.from("listing_images").insert({
+        listing_id: listingId,
+        storage_path: path,
+        sort_order: images.length + i
+      });
+      if (imgError) throw imgError;
+    }
+
+    const { error } = await client.from("listings").update({
+      category_id: Number(category.value),
+      title: title.value.trim(),
+      description: description.value.trim(),
+      price: price.value ? Number(price.value) : null,
+      negotiable: negotiable.checked,
+      condition: condition.value || null,
+      district: district.value,
+      city: city.value.trim(),
+      attributes
+    }).eq("id", listingId).eq("seller_id", user.id);
+    if (error) throw error;
+
+    show("✅ Saved. If it was approved, it is now pending admin approval again.", "ok");
+    photos.value = ""; previews.innerHTML = "";
+    await loadImages();
+    setTimeout(() => location.href = "account.html", 1800);
+  } catch (e) {
+    show(e.message || "Save failed.");
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = "Save Changes";
+  }
+};
+
+init();
+</script>
+</body>
+</html>
