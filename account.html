@@ -221,7 +221,7 @@ $("saveProfileBtn").onclick = async () => {
     const file = $("logoFile").files[0];
     if (file){
       const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-      const path = `logos/${user.id}/${Date.now()}.${ext}`;
+      const path = `${user.id}/logo-${Date.now()}.${ext}`;
       const { error: upErr } = await client.storage
         .from("listing-images").upload(path, file, { upsert:false });
       if (upErr) throw upErr;
