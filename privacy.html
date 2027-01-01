@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Privacy Policy & Terms | Fosnalic Market</title>
+<title>Privacy Policy &amp; Terms | Fosnalic Market</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="fosnalic-upgrade.js"></script>
 <style>
 :root{--p:#131921;--p2:#232F3E;--s:#FF9900;--g:#00A651;--bg:#EAEDED;--t:#0F1111;--m:#565959;--b:#D5D9D9}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
@@ -43,7 +45,7 @@ footer{text-align:center;color:var(--m);font-size:.82rem;padding:18px 16px}
 <div class="wrap">
   <div class="card">
     <h1>Privacy Policy &amp; Terms of Use</h1>
-    <p class="updated">Last updated: December 31, 2026 • Operated by Fosnalic Techs (Uganda)</p>
+    <p class="updated">Last updated: January 1, 2027 • Operated by Fosnalic Techs (Uganda)</p>
 
     <div class="callout">
       <b>Summary:</b> We only collect the details needed to run your buyer/seller account, display your ads safely, and connect you with real buyers or sellers in Uganda. We do not sell your personal information.
@@ -51,36 +53,36 @@ footer{text-align:center;color:var(--m);font-size:.82rem;padding:18px 16px}
 
     <h2>1. Information We Collect</h2>
     <ul>
-      <li><b>Account details:</b> Your full name, email address, phone number, WhatsApp number, and optional business name, bio, logo, district, and town.</li>
-      <li><b>Listing details:</b> Ad title, category, description, price, delivery options, location, and uploaded photos (compressed before storage).</li>
-      <li><b>Chat messages &amp; reports:</b> Messages sent inside Fosnalic Market Chat and any ad reports submitted for moderation.</li>
+      <li><b>Account &amp; business details:</b> Your full name, email address, phone number, WhatsApp number, optional business name, bio, YouTube business link, logo, district, town, and referral code.</li>
+      <li><b>Listing &amp; review details:</b> Ad title, category, description, price, delivery options, location, compressed photos, and buyer star ratings/comments.</li>
+      <li><b>Visit &amp; safety logs:</b> Page visits (IP address, authenticated email when signed in, and visited path) are logged through restricted server RPCs for security and admin analytics; chat messages and issue/ad reports are used for moderation.</li>
     </ul>
 
-    <h2>2. Public Profile Visibility</h2>
-    <p>When you post an ad, buyers can view your <b>public seller profile</b> (business name or full name, logo, bio, district, town, active ads, and paid seller badge if active). Your email address and password are never shown publicly. Your phone/WhatsApp numbers are revealed only through the contact action on active ads.</p>
+    <h2>2. Public Profile Visibility &amp; Badges</h2>
+    <p>Buyers can view your <b>public seller profile</b> (business name or full name, logo, bio, YouTube link, district, town, active ads, rating averages, trust badges—<b>Verified</b>, <b>Approved</b>, <b>Trusted</b>—and active tier privileges). Your email and password are never shown publicly.</p>
 
-    <h2>3. How We Use Your Data</h2>
+    <h2>3. Star, Gold, Diamond Tiers &amp; Referral Offers</h2>
     <ul>
-      <li>To verify accounts, prevent spam and abuse (including posting limits and edit limits), and enforce admin moderation.</li>
-      <li>To display your listings, sort paid/boosted badges (Star, Gold, Diamond), and power search and category browsing.</li>
-      <li>To notify you of rejection reasons in My Account so you can fix and resubmit listings.</li>
+      <li><b>Star:</b> Entry boost tier with dedicated Star section highlights.</li>
+      <li><b>Gold:</b> Featured Gold section and stronger search visibility; also offered after <b>5</b> referred accounts created with your referral code/link.</li>
+      <li><b>Diamond:</b> Top storefront showcase and priority placement; also offered after <b>20</b> referred accounts created with your referral code/link.</li>
     </ul>
 
-    <h2>4. Safety &amp; Buyer Protection</h2>
+    <h2>4. Safety, Reviews &amp; Batch Emails</h2>
     <ul>
-      <li>Always meet in a safe, public place and inspect items thoroughly before making any payment.</li>
-      <li>Fosnalic Market is a classifieds marketplace and does not process item payments between buyers and sellers.</li>
-      <li>Scam, wrong price, already-sold, or offensive listings may be reported by logged-in users and removed by admins.</li>
+      <li>Always meet in a safe, public place and inspect items thoroughly before paying.</li>
+      <li>Buyer reviews are not currently tied to verified purchase receipts; treat them as community feedback.</li>
+      <li>Admins may queue announcements/batch emails to registered users based on account or tier audience.</li>
     </ul>
 
-    <h2>5. Account Deletion &amp; Contact</h2>
-    <p>You can edit your profile or delete your own ads anytime from <b>My Account</b>. To request full account deletion or report an urgent issue, contact Fosnalic Techs at <b>possyshad@gmail.com</b>.</p>
+    <h2>5. Account Deletion &amp; Developer Issue Reports</h2>
+    <p>You can edit your profile or delete your own ads anytime from <b>My Account</b>. To request full account deletion or report a bug/issue, contact Fosnalic Techs at <b><a href="mailto:possyshad@gmail.com">possyshad@gmail.com</a></b> or use the <b>Report Issue</b> button.</p>
 
     <a class="btn" href="index.html"><i class="fa-solid fa-house"></i> Return to Marketplace</a>
   </div>
 </div>
 
-<footer>Fosnalic Market • Powered by Fosnalic Techs</footer>
+<footer>Fosnalic Market • Powered by Fosnalic Techs • <a href="mailto:possyshad@gmail.com">possyshad@gmail.com</a></footer>
 
 <div class="powered">Powered by <span>Fosnalic Techs</span></div>
 <nav class="bottom-nav">
@@ -90,5 +92,15 @@ footer{text-align:center;color:var(--m);font-size:.82rem;padding:18px 16px}
   <a href="chat.html"><i class="fa-solid fa-comments"></i>Chats</a>
   <a href="account.html"><i class="fa-solid fa-user"></i>Account</a>
 </nav>
+
+<script>
+const SUPABASE_URL = "https://lqqbvzttjstchkjfajwj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_OD5wXFcYixFPoaQuRXcMoA_DIBcjRM7";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+if (window.Fosnalic) {
+  window.Fosnalic.mountDevReporter(() => client);
+  window.Fosnalic.trackVisit(client);
+}
+</script>
 </body>
 </html>
