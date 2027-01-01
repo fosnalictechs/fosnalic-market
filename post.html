@@ -6,6 +6,7 @@
 <title>Post Ad | Fosnalic Market</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="fosnalic-upgrade.js"></script>
 <style>
 :root{--p:#131921;--p2:#232F3E;--s:#FF9900;--g:#00A651;--bg:#EAEDED;--b:#D5D9D9}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
@@ -136,6 +137,9 @@ textarea{min-height:120px;resize:vertical}
     <textarea id="description" placeholder="Explain condition, features, faults if any, warranty, delivery areas..."></textarea>
 
     <button type="button" class="btn" id="submitBtn">Submit Ad for Approval</button>
+    <p class="small" style="text-align:center;margin-top:14px">
+      Having an issue? Report to developer: <a href="mailto:possyshad@gmail.com" style="color:#0066C0;font-weight:700">possyshad@gmail.com</a>
+    </p>
   </section>
 </div>
 
@@ -162,34 +166,38 @@ function show(text, type="err"){
 }
 
 async function init(){
-  const { data } = await client.auth.getSession();
-  user = data.session?.user || null;
-  if (!user){
-    show("Log in first before posting an ad.");
-    $("submitBtn").textContent = "Log In to Post";
-    $("submitBtn").onclick = () => location.href = "account.html";
-    return;
-  }
-  const { data: profile } = await client.from("profiles").select("role").eq("id", user.id).maybeSingle();
-  isAdmin = profile?.role === "admin";
-  if (isAdmin){
-    $("subNote").textContent = "Admin mode: publishes immediately with no approval queue or posting limit.";
-    $("submitBtn").textContent = "Publish Ad Immediately (Admin)";
-  } else {
-    const { count } = await client.from("listings")
-      .select("id", { count:"exact", head:true })
-      .eq("seller_id", user.id).in("status", ["pending","approved"]);
-    const activeCount = count || 0;
-    if (activeCount >= MAX_FREE_ADS){
-      show(`Limit reached: You have ${activeCount}/${MAX_FREE_ADS} active ads. Delete or mark one sold in My Account to post again.`);
-      $("submitBtn").disabled = true;
-      $("submitBtn").textContent = `Posting Limit Reached (${activeCount}/${MAX_FREE_ADS})`;
+  try {
+    const { data } = await client.auth.getSession();
+    user = data.session?.user || null;
+    if (!user){
+      show("Log in first before posting an ad.");
+      $("submitBtn").textContent = "Log In to Post";
+      $("submitBtn").onclick = () => location.href = "account.html";
+      return;
     }
+    const { data: profile } = await client.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    isAdmin = profile?.role === "admin";
+    if (isAdmin){
+      $("subNote").textContent = "Admin mode: publishes immediately with no approval queue or posting limit.";
+      $("submitBtn").textContent = "Publish Ad Immediately (Admin)";
+    } else {
+      const { count } = await client.from("listings")
+        .select("id", { count:"exact", head:true })
+        .eq("seller_id", user.id).in("status", ["pending","approved"]);
+      const activeCount = count || 0;
+      if (activeCount >= MAX_FREE_ADS){
+        show(`Limit reached: You have ${activeCount}/${MAX_FREE_ADS} active ads. Delete or mark one sold in My Account to post again.`);
+        $("submitBtn").disabled = true;
+        $("submitBtn").textContent = `Posting Limit Reached (${activeCount}/${MAX_FREE_ADS})`;
+      }
+    }
+    const { data: cats, error } = await client.from("categories").select("id,name").order("name");
+    if (error) return show(error.message);
+    $("category").innerHTML = `<option value="">Choose category</option>` +
+      (cats || []).map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+  } catch (_) {
+    show("Connection interrupted while loading categories. Stay on this page; we will retry when back online.");
   }
-  const { data: cats, error } = await client.from("categories").select("id,name").order("name");
-  if (error) return show(error.message);
-  $("category").innerHTML = `<option value="">Choose category</option>` +
-    (cats || []).map(c => `<option value="${c.id}">${c.name}</option>`).join("");
 }
 
 $("contactForPrice").onchange = () => {
@@ -218,6 +226,7 @@ function compress(file){
 
 $("submitBtn").onclick = async () => {
   if (!user) return location.href = "account.html";
+  if (!navigator.onLine) return show("Network interrupted. Reconnect before submitting your ad.");
   const title = $("title").value.trim(), categoryId = $("category").value;
   const contact = $("contactForPrice").checked, price = contact ? null : Number($("price").value);
   const district = $("district").value.trim(), city = $("city").value.trim();
@@ -256,13 +265,19 @@ $("submitBtn").onclick = async () => {
     show(isAdmin ? "✅ Ad published immediately on homepage." : "✅ Ad submitted for admin approval.", "ok");
     setTimeout(() => location.href = "account.html", 1400);
   } catch (e) {
-    if (listingId) await client.from("listings").delete().eq("id", listingId);
+    if (listingId) { try { await client.from("listings").delete().eq("id", listingId); } catch (_) {} }
     show(e.message || "Ad could not be submitted.");
     $("submitBtn").disabled = false;
     $("submitBtn").textContent = isAdmin ? "Publish Ad Immediately (Admin)" : "Submit Ad for Approval";
   }
 };
+
+window.addEventListener("fosnalic:reconnected", init);
 init();
+if (window.Fosnalic) {
+  window.Fosnalic.mountDevReporter(() => client);
+  window.Fosnalic.trackVisit(client);
+}
 </script>
 </body>
 </html>
