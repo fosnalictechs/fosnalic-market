@@ -6,7 +6,7 @@
 <title>Admin | Fosnalic Market</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="fosnalic-upgrade.js?v=20270101_fix2"</script>
+<script src="fosnalic-upgrade.js?v=20270101_fix2"></script>
 <style>
 :root{--p:#131921;--p2:#232F3E;--s:#FF9900;--g:#00A651;--r:#DC2626;--bg:#EAEDED;--b:#D5D9D9}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
@@ -83,14 +83,21 @@ function show(text, type = "err") {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-async function safeRpc(fnName, args) {
+async function safeRpc(fnName, args, timeoutMs = 8000) {
+  let timerId;
   try {
-    const res = args !== undefined
-      ? await client.rpc(fnName, args)
-      : await client.rpc(fnName);
+    const req = args !== undefined
+      ? client.rpc(fnName, args)
+      : client.rpc(fnName);
+    const timeout = new Promise((_, reject) => {
+      timerId = setTimeout(() => reject(new Error("RPC timeout")), timeoutMs);
+    });
+    const res = await Promise.race([req, timeout]);
     return { data: res.data, error: res.error };
   } catch (e) {
     return { data: null, error: e };
+  } finally {
+    clearTimeout(timerId);
   }
 }
 
@@ -162,8 +169,10 @@ async function loadStats() {
       return [s, count || 0];
     }));
     const { count: repCount } = await client.from("ad_reports").select("id", { count: "exact", head: true }).eq("status", "open");
-    $("stats").innerHTML = counts.map(([s, n]) => `<div class="stat"><b>${n}</b>${s}</div>`).join("") +
-      `<div class="stat"><b>${repCount || 0}</b>open reports</div>`;
+    if ($("stats")) {
+      $("stats").innerHTML = counts.map(([s, n]) => `<div class="stat"><b>${n}</b>${s}</div>`).join("") +
+        `<div class="stat"><b>${repCount || 0}</b>open reports</div>`;
+    }
   } catch (_) {}
 }
 
@@ -191,7 +200,7 @@ async function loadAds() {
     return `
     <article class="ad">
       <div class="price">${a.contact_for_price ? "Contact for price" : fmt(a.price)}
-        ${tier !== "none" ? `<span class="pill">${esc(tier.toUpperCase())} &bull; exp ${esc(exp)}</span>` : ""}
+        ${tier !== "none" ? `<span class="pill">${esc(tier.toUpperCase())} &bull; exp${esc(exp)}</span>` : ""}
       </div>
       <h3>${esc(a.title)}</h3>
       <p class="meta">
@@ -279,13 +288,15 @@ async function loadReports() {
     </article>`).join("") : `<div class="empty">No reports yet.</div>`;
   document.querySelectorAll("[data-resolve]").forEach((btn) => {
     btn.onclick = async () => {
-      await client.from("ad_reports").update({ status: "resolved" }).eq("id", btn.dataset.resolve);
+      const { error } = await client.from("ad_reports").update({ status: "resolved" }).eq("id", btn.dataset.resolve);
+      if (error) return show(error.message);
       loadReports();
     };
   });
   document.querySelectorAll("[data-del-rep]").forEach((btn) => {
     btn.onclick = async () => {
-      await client.from("ad_reports").delete().eq("id", btn.dataset.delRep);
+      const { error } = await client.from("ad_reports").delete().eq("id", btn.dataset.delRep);
+      if (error) return show(error.message);
       loadReports();
     };
   });
@@ -325,11 +336,7 @@ async function loadVisits() {
     ? (Array.isArray(statsRes.data) ? statsRes.data[0] : statsRes.data)
     : null;
 
-  if (rowsRes.error) {
-    return show(rowsRes.error.message || "Failed to load visits.");
-  }
-
-  const rows = rowsRes.data || [];
+  const rows = rowsRes.error ? [] : (rowsRes.data || []);
 
   const statsHtml = st ? `
     <div class="stats" style="margin-bottom:12px">
@@ -339,7 +346,11 @@ async function loadVisits() {
       <div class="stat"><b>${Number(st.authenticated_visits || 0).toLocaleString()}</b>signed-in hits</div>
     </div>` : `<div class="msg err" style="display:block">Analytics error: ${esc(statsRes.error?.message || "Unavailable")}</div>`;
 
-  $("list").innerHTML = statsHtml + (rows.length ? `
+  const rowsErrHtml = rowsRes.error
+    ? `<div class="msg err" style="display:block">Visit logs error: ${esc(rowsRes.error?.message || "Unavailable")}</div>`
+    : "";
+
+  $("list").innerHTML = statsHtml + rowsErrHtml + (rows.length ? `
     <div class="ad" style="overflow-x:auto">
       ${st?.top_page ? `<div class="meta" style="margin-bottom:8px"><b>Top Page:</b> ${esc(st.top_page)}</div>` : ""}
       <table style="width:100%;border-collapse:collapse;font-size:.84rem">
@@ -355,7 +366,7 @@ async function loadVisits() {
           </tr>`).join("")}
         </tbody>
       </table>
-    </div>` : `<div class="empty">No visits logged yet.</div>`);
+    </div>` : (rowsRes.error ? "" : `<div class="empty">No visits logged yet.</div>`));
 }
 
 async function loadSectionAds() {
@@ -404,13 +415,17 @@ async function loadSectionAds() {
   };
   document.querySelectorAll("[data-sa-toggle]").forEach((btn) => {
     btn.onclick = async () => {
-      await client.from("section_ads").update({ is_active: btn.dataset.active !== "true" }).eq("id", btn.dataset.saToggle);
+      const { error } = await client.from("section_ads")
+        .update({ is_active: btn.dataset.active !== "true" })
+        .eq("id", btn.dataset.saToggle);
+      if (error) return show(error.message);
       loadSectionAds();
     };
   });
   document.querySelectorAll("[data-sa-del]").forEach((btn) => {
     btn.onclick = async () => {
-      await client.from("section_ads").delete().eq("id", btn.dataset.saDel);
+      const { error } = await client.from("section_ads").delete().eq("id", btn.dataset.saDel);
+      if (error) return show(error.message);
       loadSectionAds();
     };
   });
