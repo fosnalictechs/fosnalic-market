@@ -12,7 +12,7 @@
 <style>
 :root{--p:#131921;--p2:#232F3E;--s:#FF9900;--g:#00A651;--r:#DC2626;--bg:#EAEDED;--t:#0F1111;--m:#565959;--b:#D5D9D9}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
-body{background:var(--bg);color:var(--t);padding-bottom:92px}a{text-decoration:none;color:inherit}
+body{background:var(--bg);color:var(--t);padding-bottom:112px}a{text-decoration:none;color:inherit}
 header{background:var(--p);color:#fff;position:sticky;top:0;z-index:60}
 .top{max-width:1280px;margin:auto;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .logo{font-weight:900;font-size:1.25rem;white-space:nowrap}.logo span{color:var(--s)}
@@ -44,18 +44,34 @@ header{background:var(--p);color:#fff;position:sticky;top:0;z-index:60}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .filters{display:flex;gap:8px;flex-wrap:wrap}
 .filters select{padding:8px 10px;border:1px solid var(--b);border-radius:8px;background:#fff;font-size:.85rem;font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:14px}
-.card{background:#fff;border:1px solid var(--b);border-radius:10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
-.card-img{position:relative;background:#F3F4F6}.card-img img{width:100%;height:155px;object-fit:cover;display:block}
-.photo-count{position:absolute;top:8px;right:8px;background:rgba(19,25,33,.78);color:#fff;font-size:.66rem;font-weight:800;padding:3px 7px;border-radius:20px}
-.tier-tag{position:absolute;top:8px;left:8px;font-size:.64rem;font-weight:900;padding:3px 8px;border-radius:20px;text-transform:uppercase}
-.tier-tag.diamond{background:#0284C7;color:#fff}.tier-tag.gold{background:#D97706;color:#fff}.tier-tag.star{background:#16A34A;color:#fff}
-.card-body{padding:11px;display:flex;flex-direction:column;gap:4px;flex:1}
-.price{color:#B12704;font-weight:900;font-size:1.05rem}
-.title{font-weight:600;font-size:.9rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.meta{color:var(--m);font-size:.76rem}
-.seller-mini{margin-top:auto;padding-top:6px;border-top:1px solid #F1F5F9;display:flex;align-items:center;gap:6px;font-size:.75rem;font-weight:700}
-.seller-mini img,.seller-mini .dot{width:20px;height:20px;border-radius:50%;object-fit:cover;background:var(--p2);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.6rem}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.card{background:#fff;border:1.5px solid var(--b);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .16s ease,box-shadow .16s ease;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(19,25,33,.12)}
+.card.tier-diamond{border-color:#0284C7;box-shadow:0 4px 14px rgba(2,132,199,.14)}
+.card.tier-gold{border-color:#D97706;box-shadow:0 4px 14px rgba(217,119,6,.14)}
+.card.tier-star{border-color:#16A34A;box-shadow:0 3px 10px rgba(22,163,74,.11)}
+.card-img{position:relative;background:#F3F4F6}.card-img img{width:100%;height:164px;object-fit:cover;display:block}
+.photo-count{position:absolute;top:8px;right:8px;background:rgba(19,25,33,.82);color:#fff;font-size:.66rem;font-weight:800;padding:3px 7px;border-radius:20px}
+.tier-tag{position:absolute;top:8px;left:8px;font-size:.64rem;font-weight:900;padding:3px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em}
+.tier-tag.diamond{background:linear-gradient(135deg,#0284C7,#0369A1);color:#fff}
+.tier-tag.gold{background:linear-gradient(135deg,#F59E0B,#B45309);color:#fff}
+.tier-tag.star{background:linear-gradient(135deg,#22C55E,#15803D);color:#fff}
+.card-body{padding:11px 12px;display:flex;flex-direction:column;gap:5px;flex:1}
+.price-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.price{color:#B12704;font-weight:900;font-size:1.03rem}
+.cat-chip{font-size:.66rem;font-weight:700;color:#334155;background:#F1F5F9;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.title{font-weight:700;font-size:.91rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rating-row{display:flex;align-items:center;gap:5px;font-size:.76rem;color:#334155;font-weight:700}
+.stars{color:#F59E0B;letter-spacing:-1px}
+.rating-muted{color:var(--m);font-weight:600;font-size:.72rem}
+.meta{color:var(--m);font-size:.76rem;display:flex;align-items:center;gap:4px}
+.seller-mini{margin-top:auto;padding-top:8px;border-top:1px solid #F1F5F9;display:flex;align-items:center;gap:7px;font-size:.76rem;font-weight:800;min-width:0}
+.seller-mini img,.seller-mini .dot{width:24px;height:24px;border-radius:50%;object-fit:cover;background:var(--p2);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.66rem;flex-shrink:0;border:1px solid #E2E8F0}
+.seller-name-wrap{display:flex;align-items:center;gap:4px;min-width:0;flex:1}
+.seller-name-wrap span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seller-verified{color:#0284C7;font-size:.78rem;flex-shrink:0}
+
 .empty{grid-column:1/-1;text-align:center;padding:42px;color:var(--m);background:#fff;border:1px solid var(--b);border-radius:10px}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.68);z-index:99;align-items:center;justify-content:center;padding:12px}
 .modal-box{background:#fff;border-radius:14px;max-width:600px;width:100%;overflow-y:auto;max-height:94vh}
@@ -68,7 +84,7 @@ header{background:var(--p);color:#fff;position:sticky;top:0;z-index:60}
 .thumbs img.active{border-color:var(--s)}
 .modal-body{padding:14px 18px 20px}
 .close{float:right;background:#EEF2F7;border:0;width:34px;height:34px;border-radius:50%;cursor:pointer;font-weight:900}
-.seller-card{margin:12px 0;padding:12px;background:#F8FAFC;border:1px solid var(--b);border-radius:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.seller-card{margin:12px 0;padding:12px;background:#F8FAFC;border:1px solid var(--b);border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .seller-card a{color:#0066C0;font-weight:800;font-size:.85rem}
 .btn{display:block;text-align:center;padding:12px;border-radius:9px;font-weight:900;margin-top:9px;color:#fff;border:0;width:100%;cursor:pointer}
 .btn.chat{background:var(--s);color:#111}.btn.wa{background:#25D366}.btn.call{background:var(--p2)}.btn.share{background:#2563EB}.btn.rep{background:var(--r)}
@@ -78,12 +94,16 @@ header{background:var(--p);color:#fff;position:sticky;top:0;z-index:60}
 .report-box select,.rev-box select,.rev-box input{width:100%;padding:9px;border:1px solid var(--b);border-radius:8px;margin-top:6px;background:#fff}
 footer{background:var(--p2);color:#E2E8F0;text-align:center;padding:22px 16px;margin-top:26px;font-size:.82rem;line-height:1.6}
 footer a{color:var(--s);font-weight:700;margin:0 8px}
-.powered{position:fixed;right:12px;bottom:68px;background:var(--p);color:#fff;font-size:.68rem;font-weight:800;padding:6px 11px;border-radius:20px;z-index:49;opacity:.95;pointer-events:none}
+.powered{position:fixed;right:12px;bottom:64px;background:var(--p);color:#fff;font-size:.66rem;font-weight:800;padding:5px 10px;border-radius:20px;z-index:49;opacity:.95;pointer-events:none}
 .powered span{color:var(--s)}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;z-index:55}
 .bottom a{flex:1;text-align:center;padding:8px 2px;font-size:.7rem;font-weight:700;color:#475569}
 .bottom i{display:block;font-size:1.15rem;margin-bottom:2px}.bottom .sell{color:var(--g)}.bottom a.active{color:var(--s)}
-@media(max-width:720px){.head-links .hide-sm{display:none}.search-bar select{display:none}.welcome-bar h1{font-size:1.28rem}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card-img img{height:125px}.gallery img.main{height:245px}}
+@media(max-width:720px){
+  .head-links .hide-sm{display:none}.search-bar select{display:none}.welcome-bar h1{font-size:1.28rem}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}.card-img img{height:132px}.gallery img.main{height:245px}
+  .powered{display:none}
+}
 </style>
 </head>
 <body>
@@ -101,7 +121,7 @@ footer a{color:var(--s);font-weight:700;margin:0 8px}
 <nav class="subnav"><div class="subnav-in">
 <button onclick="activeCat='All';document.getElementById('topCat').value='All';render()">All Ads</button>
 <a href="post.html">Post Free Ad</a><a href="chat.html">My Chats</a><a href="account.html">My Account &amp; Offers</a>
-<a href="privacy.html">Privacy Policy</a><a href="admin.html">Admin</a>
+<a href="privacy.html">Privacy Policy</a>
 </div></nav>
 </header>
 
@@ -198,6 +218,12 @@ let CATEGORIES=[["All","fa-border-all"]],ADS=[],SELLERS={},activeCat="All",curre
 const fmt=(n,c)=>(c||n==null)?"Contact for price":"UGX "+Number(n).toLocaleString();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function activeBadge(r){const t=(r.badge_tier||"none").toLowerCase();if(!t||t==="none")return"";if(r.badge_expires_at&&Date.parse(r.badge_expires_at)<=Date.now())return"";return t}
+function starsHtml(avg,count){
+  const r=Math.max(0,Math.min(5,Math.round(Number(avg||0))));
+  const filled="&#9733;".repeat(r),empty="&#9734;".repeat(5-r);
+  if(!count)return`<span class="stars">&#9734;&#9734;&#9734;&#9734;&#9734;</span><span class="rating-muted">New</span>`;
+  return`<span class="stars">${filled}${empty}</span><span>${Number(avg).toFixed(1)}</span><span class="rating-muted">(${count})</span>`;
+}
 document.getElementById("district").innerHTML='<option value="">All Districts</option>'+DISTRICTS.map(d=>`<option>${esc(d)}</option>`).join("");
 const startQ=new URLSearchParams(location.search).get("q");if(startQ)document.getElementById("q").value=startQ;
 
@@ -278,16 +304,35 @@ function render(){
   });
 
   document.getElementById("heading").textContent=activeCat==="All"?`Latest Ads (${list.length})`:`${activeCat} (${list.length})`;
-  gridEl.innerHTML=list.length?list.map(a=>{const s2=SELLERS[a.sellerId]||{},sn=s2.business_name||s2.full_name||"Seller";
-  return`<article class="card" data-i="${ADS.indexOf(a)}"><div class="card-img">
-  <img src="${esc(a.images[0])}" alt="${esc(a.title)}" loading="lazy">
-  ${a.badge?`<span class="tier-tag ${esc(a.badge)}">${esc(a.badge)}</span>`:""}
-  ${a.images.length>1?`<span class="photo-count"><i class="fas fa-camera"></i> ${a.images.length}</span>`:""}
-  </div><div class="card-body"><div class="price">${fmt(a.price,a.contact)}</div>
-  <div class="title">${esc(a.title)}</div>
-  <div class="meta">${a.ratingCount?`&#11088; ${a.avgRating.toFixed(1)} &bull; `:""}<i class="fas fa-location-dot"></i> ${esc(a.city)}, ${esc(a.district)}</div>
-  <div class="seller-mini">${s2.logo_url?`<img src="${esc(s2.logo_url)}" alt="">`:`<span class="dot">${esc(sn.charAt(0).toUpperCase())}</span>`}<span>${esc(sn)}</span></div>
-  </div></article>`}).join(""):'<div class="empty">No ads found. Try another search or category.</div>';
+  gridEl.innerHTML=list.length?list.map(a=>{
+    const s2=SELLERS[a.sellerId]||{};
+    const sn=s2.business_name||s2.full_name||"Seller";
+    const tierCls=a.badge?`tier-${esc(a.badge)}`:"";
+    const hasTrust=s2.trust_badge&&s2.trust_badge!=="none";
+    return`<article class="card ${tierCls}" data-i="${ADS.indexOf(a)}">
+      <div class="card-img">
+        <img src="${esc(a.images[0])}" alt="${esc(a.title)}" loading="lazy">
+        ${a.badge?`<span class="tier-tag ${esc(a.badge)}">${esc(a.badge)}</span>`:""}
+        ${a.images.length>1?`<span class="photo-count"><i class="fas fa-camera"></i> ${a.images.length}</span>`:""}
+      </div>
+      <div class="card-body">
+        <div class="price-row">
+          <div class="price">${fmt(a.price,a.contact)}</div>
+          <span class="cat-chip">${esc(a.cat)}</span>
+        </div>
+        <div class="title">${esc(a.title)}</div>
+        <div class="rating-row">${starsHtml(a.avgRating,a.ratingCount)}${a.salesCount?`<span class="rating-muted">&bull; ${a.salesCount} sold</span>`:""}</div>
+        <div class="meta"><i class="fas fa-location-dot"></i> ${esc(a.city)}, ${esc(a.district)}</div>
+        <div class="seller-mini">
+          ${s2.logo_url?`<img src="${esc(s2.logo_url)}" alt="${esc(sn)}">`:`<span class="dot">${esc(sn.charAt(0).toUpperCase())}</span>`}
+          <div class="seller-name-wrap">
+            <span>${esc(sn)}</span>
+            ${hasTrust?`<i class="fa-solid fa-circle-check seller-verified" title="${esc(s2.trust_badge)}"></i>`:""}
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }).join(""):'<div class="empty">No ads found. Try another search or category.</div>';
   gridEl.querySelectorAll(".card").forEach(el=>el.onclick=()=>openAd(Number(el.dataset.i)));
 }
 
