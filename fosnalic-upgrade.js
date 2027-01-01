@@ -161,7 +161,51 @@
         }
       } catch (_) {}
 
-      const mailto = `mailto:${DEV_EMAIL}?subject=${encodeURIComponent("Fosnalic Market Issue Report")}&body=${encodeURIComponent( `Page: ${location.href}\nEmail: ${repEmail \vert{}\vert{} "N/A"}\n\n${msg}` )}`;  statusEl.style.color = "#166534"; statusEl.textContent = rpcSaved ? "Report saved! Opening email app..." : "Opening email app to send to developer...";  window.location.href = mailto; modal.querySelector("#devMsgIn").value = ""; sendBtn.disabled = false; sendBtn.textContent = "Send Report"; setTimeout(() => modal.classList.remove("open"), 900); }; }  async function safeFetchIp() { if (!navigator.onLine) return "offline"; const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 2500); try { const res = await fetch("https://api.ipify.org?format=json", { signal: ctrl.signal }); const data = await res.json(); return data.ip \vert{}\vert{} "unknown"; } catch (_) { return "unknown"; } finally { clearTimeout(t); } }  async function trackVisit(client) { if (!client \vert{}\vert{} !navigator.onLine) return; try { const ip = await safeFetchIp(); await client.rpc("log_site_visit", { p_ip_address: ip, p_page_path: location.pathname + location.search }); } catch (_) {} }  function youtubeEmbedUrl(url) { if (!url) return ""; const m = String(url).match(/(?:youtu\.be\/\vert{}v=\vert{}embed\/\vert{}shorts\/)([A-Za-z0-9_-]{6,})/); return m ? `https://www.youtube.com/embed/${m[1]}` : "";
+      const mailto = `mailto:${DEV_EMAIL}?subject=${encodeURIComponent("Fosnalic Market Issue Report")}&body=${encodeURIComponent(
+        `Page: ${location.href}\nEmail: ${repEmail || "N/A"}\n\n${msg}`
+      )}`;
+      statusEl.style.color = "#166534";
+      statusEl.textContent = rpcSaved
+        ? "Report saved! Opening email app..."
+        : "Opening email app to send to developer...";
+      window.location.href = mailto;
+      modal.querySelector("#devMsgIn").value = "";
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Send Report";
+      setTimeout(() => modal.classList.remove("open"), 900);
+    };
+  }
+
+  async function safeFetchIp() {
+    if (!navigator.onLine) return "offline";
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 2500);
+    try {
+      const res = await fetch("https://api.ipify.org?format=json", { signal: ctrl.signal });
+      const data = await res.json();
+      return data.ip || "unknown";
+    } catch (_) {
+      return "unknown";
+    } finally {
+      clearTimeout(t);
+    }
+  }
+
+  async function trackVisit(client) {
+    if (!client || !navigator.onLine) return;
+    try {
+      const ip = await safeFetchIp();
+      await client.rpc("log_site_visit", {
+        p_ip_address: ip,
+        p_page_path: location.pathname + location.search
+      });
+    } catch (_) {}
+  }
+
+  function youtubeEmbedUrl(url) {
+    if (!url) return "";
+    const m = String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
+    return m ? `https://www.youtube.com/embed/${m[1]}` : "";
   }
 
   function trustBadgeHtml(badge) {
@@ -171,10 +215,57 @@
   }
 
   function tierGuideHtml() {
-    return `<div class="tier-guide-grid">${Object.values(TIER_INFO).map((info) => ` <div class="tier-guide-card" style="background:${info.bg};border-color:${info.color}"> <b style="color:${info.color}"><i class="fa-solid ${info.icon}"></i> ${info.label} Privilege</b> <div style="margin-top:4px">${info.desc}</div> </div>`).join("")}</div>`; }  function readCachedAd(key) { for (const store of [sessionStorage, localStorage]) { try { const raw = store.getItem(key); if (raw) return JSON.parse(raw); } catch (_) {} } return null; }  function writeCachedAd(key, ad) { for (const store of [sessionStorage, localStorage]) { try { if (ad) store.setItem(key, JSON.stringify(ad)); else store.removeItem(key); } catch (_) {} } }  async function fetchSectionAdPublic(sectionKey) { const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 6000); try { const url = `${SUPABASE_URL}/rest/v1/section_ads?select=title,body,image_url,target_url&section_key=eq.${encodeURIComponent(sectionKey)}&is_active=eq.true&order=created_at.desc&limit=1`; const res = await fetch(url, { signal: ctrl.signal, headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`
+    return `<div class="tier-guide-grid">${Object.values(TIER_INFO).map((info) => `
+      <div class="tier-guide-card" style="background:${info.bg};border-color:${info.color}">
+        <b style="color:${info.color}"><i class="fa-solid ${info.icon}"></i> ${info.label} Privilege</b>
+        <div style="margin-top:4px">${info.desc}</div>
+      </div>`).join("")}</div>`;
+  }
+
+  function readCachedAd(key) {
+    for (const store of [sessionStorage, localStorage]) {
+      try {
+        const raw = store.getItem(key);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function writeCachedAd(key, ad) {
+    for (const store of [sessionStorage, localStorage]) {
+      try {
+        if (ad) store.setItem(key, JSON.stringify(ad));
+        else store.removeItem(key);
+      } catch (_) {}
+    }
+  }
+
+  async function fetchSectionAdPublic(sectionKey) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 6000);
+    try {
+      const url = `${SUPABASE_URL}/rest/v1/section_ads?select=title,body,image_url,target_url&section_key=eq.${encodeURIComponent(sectionKey)}&is_active=eq.true&order=created_at.desc&limit=1`;
+      const res = await fetch(url, {
+        signal: ctrl.signal,
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
         }
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`); const rows = await res.json(); return Array.isArray(rows) ? rows[0] \vert{}\vert{} null : null; } finally { clearTimeout(timer); } }  async function renderSectionAd(client, sectionKey, containerId) { const el = document.getElementById(containerId); if (!el) return;  const cacheKey = `fosnalic_sec_ad_${sectionKey}`;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const rows = await res.json();
+      return Array.isArray(rows) ? rows[0] || null : null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function renderSectionAd(client, sectionKey, containerId) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+
+    const cacheKey = `fosnalic_sec_ad_${sectionKey}`;
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
