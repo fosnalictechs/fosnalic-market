@@ -5,40 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fosnalic Market | Buy &amp; Sell Phones, Cars, Property in Uganda</title>
 <meta name="description" content="Buy and sell phones, electronics, vehicles, property, jobs and services across Uganda. Post free ads on Fosnalic Market, powered by Fosnalic Techs.">
-<meta name="keywords" content="buy sell Uganda, phones Uganda, cars Uganda, rentals Kampala, Fosnalic Market, marketplace Uganda">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-<meta name="author" content="Fosnalic Techs">
-<meta name="theme-color" content="#131921">
 <link rel="canonical" href="https://market.fosnalictechs.dpdns.org/">
-<link rel="icon" href="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=512&h=512&q=80">
-<link rel="apple-touch-icon" href="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=512&h=512&q=80">
-<meta name="google-site-verification" content="27ExuaFG8RAWukYbFPz6uGm5ojKDT_TNkjNGJJbs6HM">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Fosnalic Market">
-<meta property="og:locale" content="en_UG">
-<meta property="og:title" content="Fosnalic Market | Buy &amp; Sell in Uganda">
-<meta property="og:description" content="Phones, electronics, vehicles, property, jobs and services across Uganda. Post your free ad today.">
-<meta property="og:url" content="https://market.fosnalictechs.dpdns.org/">
-<meta property="og:image" content="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&h=630&q=80">
-<meta property="og:image:secure_url" content="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&h=630&q=80">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Fosnalic Market, buy and sell in Uganda">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Fosnalic Market | Buy &amp; Sell in Uganda">
-<meta name="twitter:description" content="Phones, electronics, vehicles, property, jobs and services across Uganda. Post your free ad today.">
-<meta name="twitter:image" content="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&h=630&q=80">
-<meta name="twitter:image:alt" content="Fosnalic Market, buy and sell in Uganda">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[
-{"@type":"Organization","@id":"https://market.fosnalictechs.dpdns.org/#organization","name":"Fosnalic Market","url":"https://market.fosnalictechs.dpdns.org/","logo":"https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=512&h=512&q=80","parentOrganization":{"@type":"Organization","name":"Fosnalic Techs"}},
-{"@type":"WebSite","@id":"https://market.fosnalictechs.dpdns.org/#website","name":"Fosnalic Market","url":"https://market.fosnalictechs.dpdns.org/","publisher":{"@id":"https://market.fosnalictechs.dpdns.org/#organization"},"inLanguage":"en-UG","potentialAction":{"@type":"SearchAction","target":"https://market.fosnalictechs.dpdns.org/?q={search_term_string}","query-input":"required name=search_term_string"}},
-{"@type":"WebPage","@id":"https://market.fosnalictechs.dpdns.org/#webpage","url":"https://market.fosnalictechs.dpdns.org/","name":"Fosnalic Market | Buy & Sell in Uganda","description":"Buy and sell phones, electronics, vehicles, property, jobs and services across Uganda.","isPartOf":{"@id":"https://market.fosnalictechs.dpdns.org/#website"},"primaryImageOfPage":"https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&h=630&q=80"}
-]}
-</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="fosnalic-upgrade.js"></script>
 <style>
 :root{--p:#131921;--p2:#232F3E;--s:#FF9900;--g:#00A651;--r:#DC2626;--bg:#EAEDED;--t:#0F1111;--m:#565959;--b:#D5D9D9}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
@@ -58,11 +28,15 @@ header{background:var(--p);color:#fff;position:sticky;top:0;z-index:60}
 .subnav-in{max-width:1280px;margin:auto;padding:7px 14px;display:flex;gap:14px;overflow-x:auto;white-space:nowrap}
 .subnav a,.subnav button{background:none;border:0;color:#fff;font-weight:700;cursor:pointer;font-size:.82rem}
 .wrap{max-width:1280px;margin:auto;padding:14px}
-.welcome-bar{background:linear-gradient(120deg,#131921,#232F3E 60%,#37475A);color:#fff;border-radius:12px;padding:22px 24px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.welcome-bar{background:linear-gradient(120deg,#131921,#232F3E 60%,#37475A);color:#fff;border-radius:12px;padding:22px 24px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .welcome-bar h1{font-size:1.55rem;margin-bottom:6px}.welcome-bar p{color:#E2E8F0;font-size:.92rem;max-width:620px}
 .welcome-cta{display:flex;gap:10px;flex-wrap:wrap}
 .cta-btn{padding:10px 16px;border-radius:8px;font-weight:800;font-size:.88rem}
 .cta-btn.sell{background:var(--s);color:#111}.cta-btn.acct{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.offer-strip{background:#FFFBEB;border:1px solid #F59E0B;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.85rem}
+.offer-strip a{background:#D97706;color:#fff;padding:6px 12px;border-radius:7px;font-weight:800;font-size:.78rem}
+.biz-match{display:none;background:#EFF6FF;border:1px solid #2563EB;border-radius:10px;padding:12px 14px;margin-bottom:12px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.biz-match a{background:#2563EB;color:#fff;padding:7px 12px;border-radius:8px;font-weight:800;font-size:.8rem}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;margin-bottom:16px}
 .cat{background:#fff;border:1px solid var(--b);border-radius:10px;padding:12px 8px;text-align:center;cursor:pointer;font-size:.8rem;font-weight:700}
 .cat i{display:block;font-size:1.3rem;color:var(--p2);margin-bottom:6px}
@@ -83,9 +57,6 @@ header{background:var(--p);color:#fff;position:sticky;top:0;z-index:60}
 .seller-mini{margin-top:auto;padding-top:6px;border-top:1px solid #F1F5F9;display:flex;align-items:center;gap:6px;font-size:.75rem;font-weight:700}
 .seller-mini img,.seller-mini .dot{width:20px;height:20px;border-radius:50%;object-fit:cover;background:var(--p2);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.6rem}
 .empty{grid-column:1/-1;text-align:center;padding:42px;color:var(--m);background:#fff;border:1px solid var(--b);border-radius:10px}
-.related-strip{margin-top:18px;padding:14px;background:#fff;border:1px solid var(--b);border-radius:10px}
-.related-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.related-chips button{padding:7px 12px;border:1px solid var(--b);background:#F8FAFC;border-radius:20px;font-weight:700;cursor:pointer}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.68);z-index:99;align-items:center;justify-content:center;padding:12px}
 .modal-box{background:#fff;border-radius:14px;max-width:600px;width:100%;overflow-y:auto;max-height:94vh}
 .gallery{position:relative;background:#111}.gallery img.main{width:100%;height:310px;object-fit:contain;display:block}
@@ -101,8 +72,10 @@ header{background:var(--p);color:#fff;position:sticky;top:0;z-index:60}
 .seller-card a{color:#0066C0;font-weight:800;font-size:.85rem}
 .btn{display:block;text-align:center;padding:12px;border-radius:9px;font-weight:900;margin-top:9px;color:#fff;border:0;width:100%;cursor:pointer}
 .btn.chat{background:var(--s);color:#111}.btn.wa{background:#25D366}.btn.call{background:var(--p2)}.btn.share{background:#2563EB}.btn.rep{background:var(--r)}
+.rev-box{margin-top:14px;padding-top:12px;border-top:1px solid var(--b)}
+.rev-item{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:8px 10px;margin-top:6px;font-size:.82rem}
 .report-box{margin-top:14px;padding-top:12px;border-top:1px solid var(--b)}
-.report-box select{width:100%;padding:9px;border:1px solid var(--b);border-radius:8px;margin-top:6px;background:#fff}
+.report-box select,.rev-box select,.rev-box input{width:100%;padding:9px;border:1px solid var(--b);border-radius:8px;margin-top:6px;background:#fff}
 footer{background:var(--p2);color:#E2E8F0;text-align:center;padding:22px 16px;margin-top:26px;font-size:.82rem;line-height:1.6}
 footer a{color:var(--s);font-weight:700;margin:0 8px}
 .powered{position:fixed;right:12px;bottom:68px;background:var(--p);color:#fff;font-size:.68rem;font-weight:800;padding:6px 11px;border-radius:20px;z-index:49;pointer-events:none}
@@ -118,7 +91,7 @@ footer a{color:var(--s);font-weight:700;margin:0 8px}
 <div class="top">
 <a class="logo" href="index.html">FOSNALIC <span>MARKET</span></a>
 <div class="search-bar"><select id="topCat"><option value="All">All</option></select>
-<input id="q" placeholder="Search phones, laptops, cars, rentals, services in Uganda...">
+<input id="q" placeholder="Search items, businesses, or a seller's name...">
 <button onclick="render()"><i class="fas fa-magnifying-glass"></i></button></div>
 <div class="head-links">
 <a class="head-link hide-sm" href="account.html"><i class="fas fa-user"></i> Account</a>
@@ -127,7 +100,7 @@ footer a{color:var(--s);font-weight:700;margin:0 8px}
 </div></div>
 <nav class="subnav"><div class="subnav-in">
 <button onclick="activeCat='All';document.getElementById('topCat').value='All';render()">All Ads</button>
-<a href="post.html">Post Free Ad</a><a href="chat.html">My Chats</a><a href="account.html">My Account</a>
+<a href="post.html">Post Free Ad</a><a href="chat.html">My Chats</a><a href="account.html">My Account &amp; Offers</a>
 <a href="privacy.html">Privacy Policy</a><a href="admin.html">Admin</a>
 </div></nav>
 </header>
@@ -141,18 +114,28 @@ footer a{color:var(--s);font-weight:700;margin:0 8px}
 <a class="cta-btn acct" href="account.html"><i class="fas fa-user"></i> My Account</a>
 </div></section>
 
+<div class="offer-strip">
+  <span><b><i class="fa-solid fa-gift"></i> Referral Offer:</b> Share your business link — unlock <b>Gold</b> at 5 new accounts and <b>Diamond</b> at 20 accounts!</span>
+  <a href="account.html">Get My Referral Link →</a>
+</div>
+
+<div class="biz-match" id="bizMatch"></div>
 <div class="cats" id="cats"></div>
 <div class="toolbar"><h2 id="heading">Latest Ads</h2>
 <div class="filters">
 <select id="district" onchange="render()"><option value="">All Districts</option></select>
-<select id="sort" onchange="render()"><option value="new">Featured &amp; Newest</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select>
+<select id="sort" onchange="render()">
+  <option value="best">Best Sellers (5★ Top)</option>
+  <option value="new">Featured &amp; Newest</option>
+  <option value="low">Price: Low to High</option>
+  <option value="high">Price: High to Low</option>
+</select>
 </div></div>
 <div class="grid" id="grid"><div class="empty">Loading latest ads...</div></div>
-<div class="related-strip" id="relatedStrip" style="display:none"><h3>Explore related categories</h3><div class="related-chips" id="relatedChips"></div></div>
 </main>
 
 <footer><b>Fosnalic Market</b> — Buy &amp; Sell Across Uganda<br>
-<a href="index.html">Home</a><a href="post.html">Sell an Item</a><a href="account.html">Account</a><a href="privacy.html">Privacy Policy</a><br>
+<a href="index.html">Home</a><a href="post.html">Sell an Item</a><a href="account.html">Account</a><a href="privacy.html">Privacy Policy</a><a href="mailto:possyshad@gmail.com">Report Issue</a><br>
 Stay safe: meet in a public place and inspect before you pay. • Powered by Fosnalic Techs</footer>
 
 <div class="powered">Powered by <span>Fosnalic Techs</span></div>
@@ -180,6 +163,21 @@ Stay safe: meet in a public place and inspect before you pay. • Powered by Fos
 <a class="btn wa" id="mWa" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp Seller</a>
 <a class="btn call" id="mCall" href="#">Show Phone Number</a>
 <button class="btn share" onclick="shareAd()"><i class="fas fa-share-nodes"></i> Share This Ad</button>
+
+<div class="rev-box">
+  <b style="font-size:.86rem">Buyer Reviews</b>
+  <div id="mReviews" class="meta" style="margin-top:4px">Loading reviews...</div>
+  <select id="revStars">
+    <option value="5">★★★★★ (5 Stars)</option>
+    <option value="4">★★★★☆ (4 Stars)</option>
+    <option value="3">★★★☆☆ (3 Stars)</option>
+    <option value="2">★★☆☆☆ (2 Stars)</option>
+    <option value="1">★☆☆☆☆ (1 Star)</option>
+  </select>
+  <input id="revComment" placeholder="Leave a short review (login required)...">
+  <button class="btn call" id="submitRevBtn" style="margin-top:8px">Submit Review</button>
+</div>
+
 <div class="report-box"><label style="font-size:.82rem;font-weight:800">Report this ad</label>
 <select id="reportReason"><option value="scam">Scam / fraud</option><option value="wrong_price">Wrong price</option><option value="sold_already">Sold already</option><option value="offensive">Offensive / prohibited</option></select>
 <button class="btn rep" id="submitReportBtn">Submit Report</button></div>
@@ -190,8 +188,7 @@ const SUPABASE_URL="https://lqqbvzttjstchkjfajwj.supabase.co";
 const SUPABASE_KEY="sb_publishable_OD5wXFcYixFPoaQuRXcMoA_DIBcjRM7";
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const FALLBACK="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=70";
-const DISTRICTS=["Kampala","Wakiso","Mukono","Jinja","Mbarara","Gulu","Lira","Mbale","Arua","Fort Portal","Masaka","Hoima","Soroti","Kabale","Kasese","Mityana","Mpigi","Luwero","Iganga","Tororo","Busia","Kayunga","Rakai","Mubende","Kiryandongo","Nebbi","Yumbe","Kitgum","Pader","Apac","Dokolo","Kumi","Pallisa","Budaka","Sironko","Kapchorwa","Rukungiri","Ntungamo","Bushenyi","Ibanda","Kamuli","Bugiri","Mayuge","Namutumba","Kaliro","Buyende","Luuka","Bukedea","Ngora","Serere","Katakwi","Amuria","Kaberamaido","Kole","Oyam","Amolatar","Alebtong","Otuke","Agago","Lamwo","Amuru","Nwoya","Omoro","Moyo","Adjumani","Obongi","Maracha","Koboko","Zombo","Pakwach","Buliisa","Masindi","Kagadi","Kakumiro","Kibaale","Kyegegwa","Kyenjojo","Kamwenge","Kitagwenda","Bundibugyo","Ntoroko","Bunyangabu","Rubirizi","Mitooma","Sheema","Buhweju","Isingiro","Kiruhura","Kazo","Lyantonde","Sembabule","Kalungu","Bukomansimbi","Kyotera","Kalangala","Gomba","Butambala","Nakaseke","Nakasongola","Kyankwanzi","Kiboga","Kassanda","Buikwe","Buvuma","Namisindwa","Manafwa","Bududa","Bulambuli","Kween","Bukwo","Butaleja","Kibuku","Butebo","Namayingo","Rubanda","Rukiga","Kisoro","Kanungu"];
-const SYNONYMS={phone:["iphone","samsung","tecno","infinix","charger","earphones","case","screen","tablet","mobile"],car:["vehicle","toyota","subaru","benz","honda","auto","tyre","spare"],house:["rent","apartment","room","property","land","plot","hostel"],laptop:["computer","hp","dell","macbook","pc","keyboard","mouse"]};
+const DISTRICTS=["Kampala","Wakiso","Mukono","Jinja","Mbarara","Gulu","Lira","Mbale","Arua","Fort Portal","Masaka","Hoima","Soroti","Kabale","Kasese","Mityana","Mpigi","Luwero","Iganga","Tororo","Busia","Kayunga","Rakai","Mubende"];
 const BOOST_RANK={diamond:3,gold:2,star:1,none:0};
 let CATEGORIES=[["All","fa-border-all"]],ADS=[],SELLERS={},activeCat="All",currentAd=null,photoIndex=0;
 const fmt=(n,c)=>(c||n==null)?"Contact for price":"UGX "+Number(n).toLocaleString();
@@ -200,60 +197,86 @@ function activeBadge(r){const t=(r.badge_tier||"none").toLowerCase();if(!t||t===
 document.getElementById("district").innerHTML='<option value="">All Districts</option>'+DISTRICTS.map(d=>`<option>${esc(d)}</option>`).join("");
 const startQ=new URLSearchParams(location.search).get("q");if(startQ)document.getElementById("q").value=startQ;
 
-async function greetUser(){const{data}=await client.auth.getSession();const u=data.session?.user;if(!u)return;
-const{data:p}=await client.from("profiles").select("full_name,business_name").eq("id",u.id).maybeSingle();
-const n=p?.business_name||p?.full_name||u.user_metadata?.full_name||"";
-if(n)document.getElementById("welcomeHeading").textContent="Welcome back, "+n+"!"}
+async function greetUser(){
+  try{const{data}=await client.auth.getSession();const u=data.session?.user;if(!u)return;
+  const{data:p}=await client.from("profiles").select("full_name,business_name").eq("id",u.id).maybeSingle();
+  const n=p?.business_name||p?.full_name||u.user_metadata?.full_name||"";
+  if(n)document.getElementById("welcomeHeading").textContent="Welcome back, "+n+"!"}catch(_){}
+}
 
 async function loadData(){
-const{data:cats}=await client.from("categories").select("name,icon").eq("is_active",true).is("parent_id",null).order("sort_order");
-if(cats&&cats.length){CATEGORIES=[["All","fa-border-all"],...cats.map(c=>[c.name,c.icon||"fa-box"])];
-document.getElementById("topCat").innerHTML=CATEGORIES.map(([n])=>`<option value="${esc(n)}">${esc(n)}</option>`).join("")}
-const{data,error}=await client.from("listings")
-.select("id,seller_id,title,description,price,contact_for_price,district,city,delivery_option,delivery_fee,badge_tier,badge_expires_at,created_at,categories(name),listing_images(storage_path,sort_order)")
-.eq("status","approved").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(100);
-if(error||!data||!data.length){ADS=[];render();return}
-const ids=[...new Set(data.map(a=>a.seller_id).filter(Boolean))];
-if(ids.length){const{data:profs}=await client.from("profiles").select("id,full_name,business_name,logo_url,district,city,badge_tier,badge_expires_at").in("id",ids);
-SELLERS={};(profs||[]).forEach(p=>SELLERS[p.id]=p)}
-ADS=data.map(a=>{const images=(a.listing_images||[]).sort((x,y)=>x.sort_order-y.sort_order)
-.map(im=>client.storage.from("listing-images").getPublicUrl(im.storage_path).data.publicUrl);
-return{id:a.id,sellerId:a.seller_id,title:a.title,price:a.price,contact:!!a.contact_for_price,desc:a.description,
-cat:a.categories?.name||"Other",district:a.district||"",city:a.city||a.district||"",
-deliveryOption:a.delivery_option||"pickup",deliveryFee:a.delivery_fee,badge:activeBadge(a),
-createdAt:a.created_at,images:images.length?images:[FALLBACK]}});
-render();
-const adParam=new URLSearchParams(location.search).get("ad");
-if(adParam){const i=ADS.findIndex(x=>x.id===adParam);if(i>=0)openAd(i)}
+  try{
+    const{data:cats}=await client.from("categories").select("name,icon").eq("is_active",true).is("parent_id",null).order("sort_order");
+    if(cats&&cats.length){CATEGORIES=[["All","fa-border-all"],...cats.map(c=>[c.name,c.icon||"fa-box"])];
+    document.getElementById("topCat").innerHTML=CATEGORIES.map(([n])=>`<option value="${esc(n)}">${esc(n)}</option>`).join("")}
+    const{data,error}=await client.from("listings")
+    .select("id,seller_id,title,description,price,contact_for_price,district,city,delivery_option,delivery_fee,badge_tier,badge_expires_at,avg_rating,rating_count,sales_count,created_at,categories(name),listing_images(storage_path,sort_order)")
+    .eq("status","approved").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(100);
+    if(error||!data||!data.length){ADS=[];render();return}
+    const ids=[...new Set(data.map(a=>a.seller_id).filter(Boolean))];
+    if(ids.length){const{data:profs}=await client.from("profiles").select("id,full_name,business_name,logo_url,district,city,badge_tier,badge_expires_at,trust_badge").in("id",ids);
+    SELLERS={};(profs||[]).forEach(p=>SELLERS[p.id]=p)}
+    ADS=data.map(a=>{const images=(a.listing_images||[]).sort((x,y)=>x.sort_order-y.sort_order)
+    .map(im=>client.storage.from("listing-images").getPublicUrl(im.storage_path).data.publicUrl);
+    return{id:a.id,sellerId:a.seller_id,title:a.title,price:a.price,contact:!!a.contact_for_price,desc:a.description,
+    cat:a.categories?.name||"Other",district:a.district||"",city:a.city||a.district||"",
+    deliveryOption:a.delivery_option||"pickup",deliveryFee:a.delivery_fee,badge:activeBadge(a),
+    avgRating:Number(a.avg_rating||0),ratingCount:Number(a.rating_count||0),salesCount:Number(a.sales_count||0),
+    createdAt:a.created_at,images:images.length?images:[FALLBACK]}});
+    render();
+    const adParam=new URLSearchParams(location.search).get("ad");
+    if(adParam){const i=ADS.findIndex(x=>x.id===adParam);if(i>=0)openAd(i)}
+  }catch(_){}
 }
-function matchesQuery(ad,q){if(!q)return true;const h=(ad.title+" "+ad.cat+" "+ad.district+" "+(ad.desc||"")).toLowerCase();
-return h.includes(q)||(SYNONYMS[q]||[]).some(t=>h.includes(t))}
+
+function matchesQuery(ad,q){
+  if(!q)return true;
+  const s=SELLERS[ad.sellerId]||{};
+  const h=(ad.title+" "+ad.cat+" "+ad.district+" "+(ad.desc||"")+" "+(s.full_name||"")+" "+(s.business_name||"")).toLowerCase();
+  return h.includes(q);
+}
+
 function render(){
-const catsEl=document.getElementById("cats"),gridEl=document.getElementById("grid");
-catsEl.innerHTML=CATEGORIES.map(([n,i])=>`<div class="cat ${n===activeCat?'active':''}" data-cat="${esc(n)}"><i class="fas ${esc(i)}"></i>${esc(n)}</div>`).join("");
-catsEl.querySelectorAll(".cat").forEach(el=>el.onclick=()=>{activeCat=el.dataset.cat;document.getElementById("topCat").value=activeCat;render()});
-const q=document.getElementById("q").value.trim().toLowerCase(),d=document.getElementById("district").value,s=document.getElementById("sort").value;
-let list=ADS.filter(a=>(activeCat==="All"||a.cat===activeCat)&&(!d||a.district===d)&&matchesQuery(a,q));
-list=[...list].sort((a,b)=>{const r=(BOOST_RANK[b.badge]||0)-(BOOST_RANK[a.badge]||0);if(r)return r;
-if(s==="low")return(a.price??1e18)-(b.price??1e18);if(s==="high")return(b.price??0)-(a.price??0);
-return new Date(b.createdAt)-new Date(a.createdAt)});
-document.getElementById("heading").textContent=activeCat==="All"?`Latest Ads (${list.length})`:`${activeCat} (${list.length})`;
-gridEl.innerHTML=list.length?list.map(a=>{const s2=SELLERS[a.sellerId]||{},sn=s2.business_name||s2.full_name||"Seller";
-return`<article class="card" data-i="${ADS.indexOf(a)}"><div class="card-img">
-<img src="${esc(a.images[0])}" alt="${esc(a.title)} for sale in ${esc(a.district)}, Uganda" loading="lazy">
-${a.badge?`<span class="tier-tag ${esc(a.badge)}">${esc(a.badge)}</span>`:""}
-${a.images.length>1?`<span class="photo-count"><i class="fas fa-camera"></i> ${a.images.length}</span>`:""}
-</div><div class="card-body"><div class="price">${fmt(a.price,a.contact)}</div>
-<div class="title">${esc(a.title)}</div>
-<div class="meta"><i class="fas fa-location-dot"></i> ${esc(a.city)}, ${esc(a.district)}</div>
-<div class="seller-mini">${s2.logo_url?`<img src="${esc(s2.logo_url)}" alt="">`:`<span class="dot">${esc(sn.charAt(0).toUpperCase())}</span>`}<span>${esc(sn)}</span></div>
-</div></article>`}).join(""):'<div class="empty">No ads found. Try another search or category.</div>';
-gridEl.querySelectorAll(".card").forEach(el=>el.onclick=()=>openAd(Number(el.dataset.i)));
-const strip=document.getElementById("relatedStrip");
-if(list.length<4&&CATEGORIES.length>2){const o=CATEGORIES.filter(([n])=>n!==activeCat&&n!=="All").slice(0,6);
-document.getElementById("relatedChips").innerHTML=o.map(([n])=>`<button onclick="activeCat='${esc(n)}';document.getElementById('topCat').value='${esc(n)}';render();window.scrollTo({top:0,behavior:'smooth'})">${esc(n)}</button>`).join("");
-strip.style.display="block"}else strip.style.display="none";
+  const catsEl=document.getElementById("cats"),gridEl=document.getElementById("grid");
+  catsEl.innerHTML=CATEGORIES.map(([n,i])=>`<div class="cat ${n===activeCat?'active':''}" data-cat="${esc(n)}"><i class="fas ${esc(i)}"></i>${esc(n)}</div>`).join("");
+  catsEl.querySelectorAll(".cat").forEach(el=>el.onclick=()=>{activeCat=el.dataset.cat;document.getElementById("topCat").value=activeCat;render()});
+  const q=document.getElementById("q").value.trim().toLowerCase(),d=document.getElementById("district").value,s=document.getElementById("sort").value;
+
+  const bizBox=document.getElementById("bizMatch");
+  if(q.length>=2){
+    const matched=Object.values(SELLERS).find(p=>((p.full_name||"").toLowerCase().includes(q)||(p.business_name||"").toLowerCase().includes(q)));
+    if(matched){
+      bizBox.style.display="flex";
+      bizBox.innerHTML=`<span><b>Business match:</b> ${esc(matched.business_name||matched.full_name)} (${esc(matched.district||"Uganda")})</span><a href="seller.html?id=${encodeURIComponent(matched.id)}">Open Business Page →</a>`;
+    }else bizBox.style.display="none";
+  }else bizBox.style.display="none";
+
+  let list=ADS.filter(a=>(activeCat==="All"||a.cat===activeCat)&&(!d||a.district===d)&&matchesQuery(a,q));
+  list=[...list].sort((a,b)=>{
+    if(s==="best"){
+      const rd=b.avgRating-a.avgRating;if(rd)return rd;
+      const sd=b.salesCount-a.salesCount;if(sd)return sd;
+    }
+    const r=(BOOST_RANK[b.badge]||0)-(BOOST_RANK[a.badge]||0);if(r)return r;
+    if(s==="low")return(a.price??1e18)-(b.price??1e18);
+    if(s==="high")return(b.price??0)-(a.price??0);
+    return new Date(b.createdAt)-new Date(a.createdAt)
+  });
+
+  document.getElementById("heading").textContent=activeCat==="All"?`Latest Ads (${list.length})`:`${activeCat} (${list.length})`;
+  gridEl.innerHTML=list.length?list.map(a=>{const s2=SELLERS[a.sellerId]||{},sn=s2.business_name||s2.full_name||"Seller";
+  return`<article class="card" data-i="${ADS.indexOf(a)}"><div class="card-img">
+  <img src="${esc(a.images[0])}" alt="${esc(a.title)}" loading="lazy">
+  ${a.badge?`<span class="tier-tag ${esc(a.badge)}">${esc(a.badge)}</span>`:""}
+  ${a.images.length>1?`<span class="photo-count"><i class="fas fa-camera"></i> ${a.images.length}</span>`:""}
+  </div><div class="card-body"><div class="price">${fmt(a.price,a.contact)}</div>
+  <div class="title">${esc(a.title)}</div>
+  <div class="meta">${a.ratingCount?`⭐ ${a.avgRating.toFixed(1)} • `:""}<i class="fas fa-location-dot"></i> ${esc(a.city)}, ${esc(a.district)}</div>
+  <div class="seller-mini">${s2.logo_url?`<img src="${esc(s2.logo_url)}" alt="">`:`<span class="dot">${esc(sn.charAt(0).toUpperCase())}</span>`}<span>${esc(sn)}</span></div>
+  </div></article>`}).join(""):'<div class="empty">No ads found. Try another search or category.</div>';
+  gridEl.querySelectorAll(".card").forEach(el=>el.onclick=()=>openAd(Number(el.dataset.i)));
 }
+
 function showPhoto(){const im=currentAd.images;photoIndex=(photoIndex+im.length)%im.length;
 const m=document.getElementById("mImg");m.src=im[photoIndex];m.alt=currentAd.title;
 document.getElementById("counter").textContent=(photoIndex+1)+" / "+im.length;
@@ -262,12 +285,22 @@ document.getElementById("nextBtn").style.display=im.length>1?"block":"none";
 document.getElementById("thumbs").innerHTML=im.map((src,i)=>`<img src="${esc(src)}" class="${i===photoIndex?'active':''}" data-photo="${i}" alt="">`).join("");
 document.querySelectorAll("#thumbs img").forEach(el=>el.onclick=()=>{photoIndex=Number(el.dataset.photo);showPhoto()})}
 function movePhoto(s){photoIndex+=s;showPhoto()}
+
+async function loadReviews(adId){
+  const el=document.getElementById("mReviews");
+  try{
+    const{data}=await client.rpc("get_listing_reviews",{p_listing_id:adId});
+    el.innerHTML=(data&&data.length)?data.map(r=>`<div class="rev-item"><b>${esc(r.reviewer_name)}</b> • ⭐ ${r.rating}<br>${esc(r.comment||"")}</div>`).join(""):"No reviews yet. Be the first!";
+  }catch(_){el.textContent="Could not load reviews."}
+}
+
 async function loadSellerContact(ad){const wa=document.getElementById("mWa"),call=document.getElementById("mCall");
 wa.href="#";call.href="#";call.textContent="Show Phone Number";if(!ad.id)return;
-const{data}=await client.rpc("reveal_seller_contact",{target_listing:ad.id});const c=data&&data[0];if(!c)return;
+try{const{data}=await client.rpc("reveal_seller_contact",{target_listing:ad.id});const c=data&&data[0];if(!c)return;
 const clean=n=>String(n||"").replace(/\D/g,"").replace(/^0/,"256");
 if(c.whatsapp||c.phone)wa.href="https://wa.me/"+clean(c.whatsapp||c.phone)+"?text="+encodeURIComponent("Hello, is this still available? "+ad.title);
-if(c.phone){call.textContent="Call "+c.phone;call.href="tel:"+c.phone}}
+if(c.phone){call.textContent="Call "+c.phone;call.href="tel:"+c.phone}}catch(_){}}
+
 function openAd(i){currentAd=ADS[i];photoIndex=0;const s=SELLERS[currentAd.sellerId]||{};
 const sn=s.business_name||s.full_name||"Fosnalic Seller";
 document.getElementById("mPrice").textContent=fmt(currentAd.price,currentAd.contact);
@@ -275,16 +308,28 @@ document.getElementById("mTitle").textContent=currentAd.title;
 document.getElementById("mMeta").textContent=currentAd.cat+" • "+currentAd.city+", "+currentAd.district;
 document.getElementById("mDelivery").textContent="Delivery: "+currentAd.deliveryOption+(currentAd.deliveryFee?` (UGX ${Number(currentAd.deliveryFee).toLocaleString()})`:"");
 document.getElementById("mDesc").textContent=currentAd.desc||"";
-document.getElementById("mSellerInfo").innerHTML=`<b>${esc(sn)}</b><br><span class="meta">${esc(s.city||currentAd.city)}, ${esc(s.district||currentAd.district)}</span>`;
+document.getElementById("mSellerInfo").innerHTML=`<b>${esc(sn)}</b> ${window.Fosnalic&&s.trust_badge?window.Fosnalic.trustBadgeHtml(s.trust_badge):""}<br><span class="meta">${esc(s.city||currentAd.city)}, ${esc(s.district||currentAd.district)}</span>`;
 document.getElementById("mSellerProfile").href=currentAd.sellerId?`seller.html?id=${encodeURIComponent(currentAd.sellerId)}`:"#";
 document.getElementById("mChat").href=currentAd.id?"chat.html?listing="+currentAd.id:"chat.html";
-document.title=currentAd.title+" | "+fmt(currentAd.price,currentAd.contact)+" | Fosnalic Market";
 history.replaceState(null,"","?ad="+encodeURIComponent(currentAd.id));
-showPhoto();loadSellerContact(currentAd);
+showPhoto();loadSellerContact(currentAd);loadReviews(currentAd.id);
 document.getElementById("modal").style.display="flex"}
-function closeModal(){document.getElementById("modal").style.display="none";
-document.title="Fosnalic Market | Buy & Sell Phones, Cars, Property in Uganda";
-history.replaceState(null,"",location.pathname)}
+function closeModal(){document.getElementById("modal").style.display="none";history.replaceState(null,"",location.pathname)}
+
+document.getElementById("submitRevBtn").onclick=async()=>{
+  if(!currentAd?.id)return;
+  const{data}=await client.auth.getSession();
+  if(!data.session?.user)return alert("Please log in first to submit a review.");
+  const{error}=await client.rpc("submit_listing_review",{
+    p_listing_id:currentAd.id,
+    p_rating:Number(document.getElementById("revStars").value),
+    p_comment:document.getElementById("revComment").value.trim()
+  });
+  if(error)return alert(error.message);
+  document.getElementById("revComment").value="";
+  loadReviews(currentAd.id);loadData();
+};
+
 async function shareAd(){if(!currentAd)return;
 const url=location.origin+location.pathname+"?ad="+encodeURIComponent(currentAd.id);
 const text=currentAd.title+" - "+fmt(currentAd.price,currentAd.contact)+" on Fosnalic Market";
@@ -297,8 +342,12 @@ const{error}=await client.from("ad_reports").insert({listing_id:currentAd.id,rep
 alert(error?"Could not send report: "+error.message:"Report sent to Fosnalic Techs admin.")};
 document.getElementById("topCat").onchange=e=>{activeCat=e.target.value;render()};
 document.getElementById("q").addEventListener("input",render);
+window.addEventListener("fosnalic:reconnected", loadData);
 greetUser();loadData();
-client.channel("public-listings").on("postgres_changes",{event:"*",schema:"public",table:"listings"},()=>{if(!document.hidden)loadData()}).subscribe();
+if(window.Fosnalic){
+  window.Fosnalic.mountDevReporter(()=>client);
+  window.Fosnalic.trackVisit(client);
+}
 </script>
 </body>
 </html>
