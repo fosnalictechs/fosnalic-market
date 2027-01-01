@@ -118,7 +118,7 @@ footer a{color:var(--s);font-weight:700;margin:0 8px}
 
 <div class="offer-strip">
   <span><b><i class="fa-solid fa-gift"></i> Referral Offer:</b> Share your business link — unlock <b>Gold</b> at 5 new accounts and <b>Diamond</b> at 20 accounts!</span>
-  <a href="account.html">Get My Referral Link →</a>
+  <a href="account.html">Get My Referral Link &rarr;</a>
 </div>
 
 <div class="biz-match" id="bizMatch"></div>
@@ -127,7 +127,7 @@ footer a{color:var(--s);font-weight:700;margin:0 8px}
 <div class="filters">
 <select id="district" onchange="render()"><option value="">All Districts</option></select>
 <select id="sort" onchange="render()">
-  <option value="best">Best Sellers (5★ Top)</option>
+  <option value="best">Best Sellers (5&#9733; Top)</option>
   <option value="new">Featured &amp; Newest</option>
   <option value="low">Price: Low to High</option>
   <option value="high">Price: High to Low</option>
@@ -138,9 +138,9 @@ footer a{color:var(--s);font-weight:700;margin:0 8px}
 <div id="adBottomPromo"></div>
 </main>
 
-<footer><b>Fosnalic Market</b> — Buy &amp; Sell Across Uganda<br>
+<footer><b>Fosnalic Market</b> &mdash; Buy &amp; Sell Across Uganda<br>
 <a href="index.html">Home</a><a href="post.html">Sell an Item</a><a href="account.html">Account</a><a href="privacy.html">Privacy Policy</a><a href="mailto:possyshad@gmail.com">Report Issue</a><br>
-Stay safe: meet in a public place and inspect before you pay. • Powered by Fosnalic Techs</footer>
+Stay safe: meet in a public place and inspect before you pay. &bull; Powered by Fosnalic Techs</footer>
 
 <div class="powered">Powered by <span>Fosnalic Techs</span></div>
 <nav class="bottom">
@@ -153,16 +153,16 @@ Stay safe: meet in a public place and inspect before you pay. • Powered by Fos
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal-box">
 <div class="gallery"><img class="main" id="mImg" alt="">
-<button class="arrow prev" id="prevBtn" onclick="movePhoto(-1)">‹</button>
-<button class="arrow next" id="nextBtn" onclick="movePhoto(1)">›</button>
+<button class="arrow prev" id="prevBtn" onclick="movePhoto(-1)">&lsaquo;</button>
+<button class="arrow next" id="nextBtn" onclick="movePhoto(1)">&rsaquo;</button>
 <span class="counter" id="counter"></span></div>
 <div class="thumbs" id="thumbs"></div>
 <div class="modal-body">
-<button class="close" onclick="closeModal()">✕</button>
+<button class="close" onclick="closeModal()">&#10005;</button>
 <div class="price" id="mPrice"></div><h3 id="mTitle" style="margin:4px 0"></h3>
 <p class="meta" id="mMeta"></p><p class="meta" id="mDelivery"></p>
 <p id="mDesc" style="margin-top:10px;font-size:.92rem;line-height:1.5"></p>
-<div class="seller-card"><div id="mSellerInfo"><b>Seller</b></div><a id="mSellerProfile" href="#">View Seller Profile →</a></div>
+<div class="seller-card"><div id="mSellerInfo"><b>Seller</b></div><a id="mSellerProfile" href="#">View Seller Profile &rarr;</a></div>
 <a class="btn chat" id="mChat" href="chat.html"><i class="fas fa-comments"></i> Chat Seller</a>
 <a class="btn wa" id="mWa" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp Seller</a>
 <a class="btn call" id="mCall" href="#">Show Phone Number</a>
@@ -172,11 +172,11 @@ Stay safe: meet in a public place and inspect before you pay. • Powered by Fos
   <b style="font-size:.86rem">Buyer Reviews</b>
   <div id="mReviews" class="meta" style="margin-top:4px">Loading reviews...</div>
   <select id="revStars">
-    <option value="5">★★★★★ (5 Stars)</option>
-    <option value="4">★★★★☆ (4 Stars)</option>
-    <option value="3">★★★☆☆ (3 Stars)</option>
-    <option value="2">★★☆☆☆ (2 Stars)</option>
-    <option value="1">★☆☆☆☆ (1 Star)</option>
+    <option value="5">&#9733;&#9733;&#9733;&#9733;&#9733; (5 Stars)</option>
+    <option value="4">&#9733;&#9733;&#9733;&#9733;&#9734; (4 Stars)</option>
+    <option value="3">&#9733;&#9733;&#9733;&#9734;&#9734; (3 Stars)</option>
+    <option value="2">&#9733;&#9733;&#9734;&#9734;&#9734; (2 Stars)</option>
+    <option value="1">&#9733;&#9734;&#9734;&#9734;&#9734; (1 Star)</option>
   </select>
   <input id="revComment" placeholder="Leave a short review (login required)...">
   <button class="btn call" id="submitRevBtn" style="margin-top:8px">Submit Review</button>
@@ -238,7 +238,9 @@ async function loadData(){
     render();
     const adParam=new URLSearchParams(location.search).get("ad");
     if(adParam){const i=ADS.findIndex(x=>x.id===adParam);if(i>=0)openAd(i)}
-  }catch(_){}
+  }catch(_){
+    render();
+  }
 }
 
 function matchesQuery(ad,q){
@@ -259,7 +261,7 @@ function render(){
     const matched=Object.values(SELLERS).find(p=>((p.full_name||"").toLowerCase().includes(q)||(p.business_name||"").toLowerCase().includes(q)));
     if(matched){
       bizBox.style.display="flex";
-      bizBox.innerHTML=`<span><b>Business match:</b> ${esc(matched.business_name||matched.full_name)} (${esc(matched.district||"Uganda")})</span><a href="seller.html?id=${encodeURIComponent(matched.id)}">Open Business Page →</a>`;
+      bizBox.innerHTML=`<span><b>Business match:</b> ${esc(matched.business_name||matched.full_name)} (${esc(matched.district||"Uganda")})</span><a href="seller.html?id=${encodeURIComponent(matched.id)}">Open Business Page &rarr;</a>`;
     }else bizBox.style.display="none";
   }else bizBox.style.display="none";
 
@@ -283,7 +285,7 @@ function render(){
   ${a.images.length>1?`<span class="photo-count"><i class="fas fa-camera"></i> ${a.images.length}</span>`:""}
   </div><div class="card-body"><div class="price">${fmt(a.price,a.contact)}</div>
   <div class="title">${esc(a.title)}</div>
-  <div class="meta">${a.ratingCount?`⭐ ${a.avgRating.toFixed(1)} • `:""}<i class="fas fa-location-dot"></i> ${esc(a.city)}, ${esc(a.district)}</div>
+  <div class="meta">${a.ratingCount?`&#11088; ${a.avgRating.toFixed(1)} &bull; `:""}<i class="fas fa-location-dot"></i> ${esc(a.city)}, ${esc(a.district)}</div>
   <div class="seller-mini">${s2.logo_url?`<img src="${esc(s2.logo_url)}" alt="">`:`<span class="dot">${esc(sn.charAt(0).toUpperCase())}</span>`}<span>${esc(sn)}</span></div>
   </div></article>`}).join(""):'<div class="empty">No ads found. Try another search or category.</div>';
   gridEl.querySelectorAll(".card").forEach(el=>el.onclick=()=>openAd(Number(el.dataset.i)));
@@ -302,7 +304,7 @@ async function loadReviews(adId){
   const el=document.getElementById("mReviews");
   try{
     const{data}=await client.rpc("get_listing_reviews",{p_listing_id:adId});
-    el.innerHTML=(data&&data.length)?data.map(r=>`<div class="rev-item"><b>${esc(r.reviewer_name)}</b> • ⭐ ${r.rating}<br>${esc(r.comment||"")}</div>`).join(""):"No reviews yet. Be the first!";
+    el.innerHTML=(data&&data.length)?data.map(r=>`<div class="rev-item"><b>${esc(r.reviewer_name)}</b> &bull; &#11088; ${r.rating}<br>${esc(r.comment||"")}</div>`).join(""):"No reviews yet. Be the first!";
   }catch(_){el.textContent="Could not load reviews."}
 }
 
@@ -317,7 +319,7 @@ function openAd(i){currentAd=ADS[i];photoIndex=0;const s=SELLERS[currentAd.selle
 const sn=s.business_name||s.full_name||"Fosnalic Seller";
 document.getElementById("mPrice").textContent=fmt(currentAd.price,currentAd.contact);
 document.getElementById("mTitle").textContent=currentAd.title;
-document.getElementById("mMeta").textContent=currentAd.cat+" • "+currentAd.city+", "+currentAd.district;
+document.getElementById("mMeta").textContent=currentAd.cat+" \u2022 "+currentAd.city+", "+currentAd.district;
 document.getElementById("mDelivery").textContent="Delivery: "+currentAd.deliveryOption+(currentAd.deliveryFee?` (UGX ${Number(currentAd.deliveryFee).toLocaleString()})`:"");
 document.getElementById("mDesc").textContent=currentAd.desc||"";
 document.getElementById("mSellerInfo").innerHTML=`<b>${esc(sn)}</b> ${window.Fosnalic&&s.trust_badge?window.Fosnalic.trustBadgeHtml(s.trust_badge):""}<br><span class="meta">${esc(s.city||currentAd.city)}, ${esc(s.district||currentAd.district)}</span>`;
