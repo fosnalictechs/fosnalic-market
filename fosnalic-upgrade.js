@@ -1,5 +1,7 @@
 (function () {
   const DEV_EMAIL = "possyshad@gmail.com";
+  const SUPABASE_URL = "https://lqqbvzttjstchkjfajwj.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_OD5wXFcYixFPoaQuRXcMoA_DIBcjRM7";
 
   const TIER_INFO = {
     diamond: {
@@ -75,7 +77,7 @@
     const banner = document.createElement("div");
     banner.className = "net-banner";
     banner.id = "netBanner";
-    banner.innerHTML = `<i class="fa-solid fa-wifi"></i> Connection interrupted — keeping this page open &amp; retrying when back online.`;
+    banner.innerHTML = `<i class="fa-solid fa-wifi"></i> Connection interrupted - keeping this page open &amp; retrying when back online.`;
     document.body.prepend(banner);
 
     const sync = () => banner.classList.toggle("show", !navigator.onLine);
@@ -127,7 +129,9 @@
       modal.classList.add("open");
     };
     modal.querySelector("#devCloseBtn").onclick = () => modal.classList.remove("open");
-    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
+    modal.onclick = (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    };
 
     modal.querySelector("#devSendBtn").onclick = async () => {
       const msg = modal.querySelector("#devMsgIn").value.trim();
@@ -157,53 +161,7 @@
         }
       } catch (_) {}
 
-      const mailto = `mailto:${DEV_EMAIL}?subject=${encodeURIComponent("Fosnalic Market Issue Report")}&body=${encodeURIComponent(
-        `Page: ${location.href}\nEmail: ${repEmail \vert{}\vert{} "N/A"}\n\n${msg}`
-      )}`;
-
-      statusEl.style.color = "#166534";
-      statusEl.textContent = rpcSaved
-        ? "Report saved! Opening email app..."
-        : "Opening email app to send to developer...";
-
-      window.location.href = mailto;
-      modal.querySelector("#devMsgIn").value = "";
-      sendBtn.disabled = false;
-      sendBtn.textContent = "Send Report";
-      setTimeout(() => modal.classList.remove("open"), 900);
-    };
-  }
-
-  async function safeFetchIp() {
-    if (!navigator.onLine) return "offline";
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 2500);
-    try {
-      const res = await fetch("https://api.ipify.org?format=json", { signal: ctrl.signal });
-      const data = await res.json();
-      return data.ip || "unknown";
-    } catch (_) {
-      return "unknown";
-    } finally {
-      clearTimeout(t);
-    }
-  }
-
-  async function trackVisit(client) {
-    if (!client || !navigator.onLine) return;
-    try {
-      const ip = await safeFetchIp();
-      await client.rpc("log_site_visit", {
-        p_ip_address: ip,
-        p_page_path: location.pathname + location.search
-      });
-    } catch (_) {}
-  }
-
-  function youtubeEmbedUrl(url) {
-    if (!url) return "";
-    const m = String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
-    return m ? `https://www.youtube.com/embed/${m[1]}` : "";
+      const mailto = `mailto:${DEV_EMAIL}?subject=${encodeURIComponent("Fosnalic Market Issue Report")}&body=${encodeURIComponent( `Page: ${location.href}\nEmail: ${repEmail \vert{}\vert{} "N/A"}\n\n${msg}` )}`;  statusEl.style.color = "#166534"; statusEl.textContent = rpcSaved ? "Report saved! Opening email app..." : "Opening email app to send to developer...";  window.location.href = mailto; modal.querySelector("#devMsgIn").value = ""; sendBtn.disabled = false; sendBtn.textContent = "Send Report"; setTimeout(() => modal.classList.remove("open"), 900); }; }  async function safeFetchIp() { if (!navigator.onLine) return "offline"; const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 2500); try { const res = await fetch("https://api.ipify.org?format=json", { signal: ctrl.signal }); const data = await res.json(); return data.ip \vert{}\vert{} "unknown"; } catch (_) { return "unknown"; } finally { clearTimeout(t); } }  async function trackVisit(client) { if (!client \vert{}\vert{} !navigator.onLine) return; try { const ip = await safeFetchIp(); await client.rpc("log_site_visit", { p_ip_address: ip, p_page_path: location.pathname + location.search }); } catch (_) {} }  function youtubeEmbedUrl(url) { if (!url) return ""; const m = String(url).match(/(?:youtu\.be\/\vert{}v=\vert{}embed\/\vert{}shorts\/)([A-Za-z0-9_-]{6,})/); return m ? `https://www.youtube.com/embed/${m[1]}` : "";
   }
 
   function trustBadgeHtml(badge) {
@@ -213,38 +171,11 @@
   }
 
   function tierGuideHtml() {
-    return `<div class="tier-guide-grid">${Object.values(TIER_INFO).map(info => `
-      <div class="tier-guide-card" style="background:${info.bg};border-color:${info.color}">
-        <b style="color:${info.color}"><i class="fa-solid ${info.icon}"></i> ${info.label} Privilege</b>
-        <div style="margin-top:4px">${info.desc}</div>
-      </div>`).join("")}</div>`;
-  }
-
-  function readCachedAd(key) {
-    for (const store of [sessionStorage, localStorage]) {
-      try {
-        const raw = store.getItem(key);
-        if (raw) return JSON.parse(raw);
-      } catch (_) {}
-    }
-    return null;
-  }
-
-  function writeCachedAd(key, ad) {
-    for (const store of [sessionStorage, localStorage]) {
-      try {
-        if (ad) store.setItem(key, JSON.stringify(ad));
-        else store.removeItem(key);
-      } catch (_) {}
-    }
-  }
-
-  async function renderSectionAd(client, sectionKey, containerId) {
-    const el = document.getElementById(containerId);
-    if (!el) return;
-
-    const cacheKey = `fosnalic_sec_ad_${sectionKey}`;
-    const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+    return `<div class="tier-guide-grid">${Object.values(TIER_INFO).map((info) => ` <div class="tier-guide-card" style="background:${info.bg};border-color:${info.color}"> <b style="color:${info.color}"><i class="fa-solid ${info.icon}"></i> ${info.label} Privilege</b> <div style="margin-top:4px">${info.desc}</div> </div>`).join("")}</div>`; }  function readCachedAd(key) { for (const store of [sessionStorage, localStorage]) { try { const raw = store.getItem(key); if (raw) return JSON.parse(raw); } catch (_) {} } return null; }  function writeCachedAd(key, ad) { for (const store of [sessionStorage, localStorage]) { try { if (ad) store.setItem(key, JSON.stringify(ad)); else store.removeItem(key); } catch (_) {} } }  async function fetchSectionAdPublic(sectionKey) { const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 6000); try { const url = `${SUPABASE_URL}/rest/v1/section_ads?select=title,body,image_url,target_url&section_key=eq.${encodeURIComponent(sectionKey)}&is_active=eq.true&order=created_at.desc&limit=1`; const res = await fetch(url, { signal: ctrl.signal, headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`
+        }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`); const rows = await res.json(); return Array.isArray(rows) ? rows[0] \vert{}\vert{} null : null; } finally { clearTimeout(timer); } }  async function renderSectionAd(client, sectionKey, containerId) { const el = document.getElementById(containerId); if (!el) return;  const cacheKey = `fosnalic_sec_ad_${sectionKey}`;
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
     const paint = (ad) => {
@@ -254,35 +185,36 @@
           ${ad.image_url ? `<img src="${esc(ad.image_url)}" alt="${esc(ad.title)}">` : ""}
           <div class="ad-body">
             <span class="ad-tag">Sponsored</span>
-            <div style="font-weight:800;margin-top:2px">${esc(ad.title)}</div>
-            ${ad.body ? `<div style="font-size:.82rem;color:#565959">${esc(ad.body)}</div>` : ""}
+            <div style="font-weight:800;margin-top:2px">${esc(ad.title)}</div>${ad.body ? `<div style="font-size:.82rem;color:#565959">${esc(ad.body)}</div>` : ""}
           </div>
-          ${ad.target_url ? `<a href="${esc(ad.target_url)}" target="_blank" rel="noopener" style="background:#FF9900;color:#111;padding:8px 12px;border-radius:8px;font-weight:800;font-size:.8rem;text-decoration:none">Open →</a>` : ""}
+          ${ad.target_url ? `<a href="${esc(ad.target_url)}" target="_blank" rel="noopener" style="background:#FF9900;color:#111;padding:8px 12px;border-radius:8px;font-weight:800;font-size:.8rem;text-decoration:none">Open &rarr;</a>` : ""}
         </div>`;
     };
 
     const cached = readCachedAd(cacheKey);
     if (cached) paint(cached);
 
-    if (!client || !navigator.onLine) return;
+    if (!navigator.onLine) return;
 
     try {
-      const queryPromise = client
-        .from("section_ads")
-        .select("title,body,image_url,target_url")
-        .eq("section_key", sectionKey)
-        .eq("is_active", true)
-        .order("created_at", { ascending: false })
-        .limit(1);
+      let ad = null;
+      if (client) {
+        const { data, error } = await client
+          .from("section_ads")
+          .select("title,body,image_url,target_url")
+          .eq("section_key", sectionKey)
+          .eq("is_active", true)
+          .order("created_at", { ascending: false })
+          .limit(1);
+        if (!error && data) {
+          ad = data[0] || null;
+        } else {
+          ad = await fetchSectionAdPublic(sectionKey);
+        }
+      } else {
+        ad = await fetchSectionAdPublic(sectionKey);
+      }
 
-      const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error("section_ads timeout")), 6000)
-      );
-
-      const { data, error } = await Promise.race([queryPromise, timeoutPromise]);
-      if (error) throw error;
-
-      const ad = data && data[0];
       if (!ad) {
         writeCachedAd(cacheKey, null);
         el.innerHTML = "";
@@ -291,7 +223,13 @@
       writeCachedAd(cacheKey, ad);
       paint(ad);
     } catch (_) {
-      // Keep cached ad if available; never throw unhandled fetch errors
+      try {
+        const fallbackAd = await fetchSectionAdPublic(sectionKey);
+        if (fallbackAd) {
+          writeCachedAd(cacheKey, fallbackAd);
+          paint(fallbackAd);
+        }
+      } catch (_) {}
     }
   }
 
