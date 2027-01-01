@@ -287,15 +287,34 @@ async function loadDevReports(){
 
 async function loadVisits(){
   loadStats();
-  const { data, error } = await client.rpc("admin_get_visits", { p_limit: 150 });
-  if (error) return show(error.message);
-  $("list").innerHTML = (data || []).length ? `
+  const [statsRes, rowsRes] = await Promise.all([
+    client.rpc("admin_visit_stats").catch(e => ({ error: e })),
+    client.rpc("admin_get_visits", { p_limit: 150 }).catch(e => ({ error: e }))
+  ]);
+
+  const st = (!statsRes.error && statsRes.data)
+    ? (Array.isArray(statsRes.data) ? statsRes.data[0] : statsRes.data)
+    : null;
+
+  if (rowsRes.error) return show(rowsRes.error.message || "Failed to load visits.");
+  const rows = rowsRes.data || [];
+
+  const statsHtml = st ? `
+    <div class="stats" style="margin-bottom:12px">
+      <div class="stat"><b>${Number(st.total_visits || 0).toLocaleString()}</b>total visits</div>
+      <div class="stat"><b>${Number(st.visits_24h || 0).toLocaleString()}</b>last 24h</div>
+      <div class="stat"><b>${Number(st.unique_ips || 0).toLocaleString()}</b>unique IPs</div>
+      <div class="stat"><b>${Number(st.authenticated_visits || 0).toLocaleString()}</b>signed-in hits</div>
+    </div>` : `<div class="msg err" style="display:block">Analytics error: ${esc(statsRes.error?.message || "Unavailable")}</div>`;
+
+  $("list").innerHTML = statsHtml + (rows.length ? `
     <div class="ad" style="overflow-x:auto">
+      ${st?.top_page ? `<div class="meta" style="margin-bottom:8px"><b>Top Page:</b> ${esc(st.top_page)}</div>` : ""}
       <table style="width:100%;border-collapse:collapse;font-size:.84rem">
         <thead><tr style="border-bottom:2px solid #D5D9D9;text-align:left">
           <th style="padding:8px">IP Address</th><th style="padding:8px">Email</th><th style="padding:8px">Page</th><th style="padding:8px">Time</th>
         </tr></thead>
-        <tbody>${data.map(v => `
+        <tbody>${rows.map(v => `
           <tr style="border-bottom:1px solid #EEE">
             <td style="padding:8px;font-weight:700">${esc(v.ip_address || "—")}</td>
             <td style="padding:8px">${esc(v.user_email || "Guest")}</td>
@@ -304,7 +323,7 @@ async function loadVisits(){
           </tr>`).join("")}
         </tbody>
       </table>
-    </div>` : `<div class="empty">No visits logged yet.</div>`;
+    </div>` : `<div class="empty">No visits logged yet.</div>`);
 }
 
 async function loadSectionAds(){
@@ -316,9 +335,9 @@ async function loadSectionAds(){
       <h3>Create Section Ad</h3>
       <label>Placement Section</label>
       <select id="saSection" class="form-in">
-        <option value="top_banner">top_banner (Storefront Top)</option>
-        <option value="mid_store">mid_store (Between Tier Sections)</option>
-        <option value="bottom_promo">bottom_promo (Bottom of Storefront)</option>
+        <option value="top_banner">top_banner (Home &amp; Storefront Top)</option>
+        <option value="mid_store">mid_store (Middle Section)</option>
+        <option value="bottom_promo">bottom_promo (Bottom Section)</option>
       </select>
       <label>Title *</label><input id="saTitle" class="form-in" placeholder="Promo title">
       <label>Body</label><input id="saBody" class="form-in" placeholder="Short description">
