@@ -6,6 +6,7 @@
 <title>My Account | Fosnalic Market</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="fosnalic-upgrade.js"></script>
 <style>
 :root{--p:#131921;--p2:#232F3E;--s:#FF9900;--g:#00A651;--r:#DC2626;--bg:#EAEDED;--b:#D5D9D9}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
@@ -31,6 +32,12 @@ textarea{min-height:90px;resize:vertical}
 .msg{display:none;padding:12px;border-radius:9px;margin-bottom:14px;line-height:1.45}
 .msg.err{display:block;background:#FEE2E2;color:#991B1B}
 .msg.ok{display:block;background:#DCFCE7;color:#166534}
+.offer-box{background:#FFFBEB;border:1px solid #F59E0B;border-radius:11px;padding:14px;margin:12px 0}
+.prog{height:10px;background:#E2E8F0;border-radius:99px;overflow:hidden;margin:8px 0}
+.prog > div{height:100%;background:linear-gradient(90deg,#F59E0B,#0284C7);width:0%;transition:width .3s}
+.ref-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ref-row input{flex:1;min-width:160px;font-weight:800;background:#fff}
+.ref-row button{padding:11px 14px;border:0;border-radius:9px;background:var(--p2);color:#fff;font-weight:800;cursor:pointer}
 .ad{border:1px solid var(--b);border-radius:11px;padding:14px;margin-bottom:12px}
 .ad .price{color:#B12704;font-weight:900}
 .status{display:inline-block;font-size:.68rem;font-weight:900;padding:3px 9px;border-radius:20px;background:#FFF7ED;color:#9A3412}
@@ -68,6 +75,8 @@ hr{border:0;border-top:1px solid var(--b);margin:18px 0}
       <input id="phone" placeholder="07XX XXX XXX" autocomplete="tel">
       <label>WhatsApp Number</label>
       <input id="whatsapp" placeholder="07XX XXX XXX">
+      <label>Referral Code (optional)</label>
+      <input id="refCodeInput" placeholder="Example: FM-XXXXXX">
     </div>
     <label>Email *</label>
     <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
@@ -94,7 +103,20 @@ hr{border:0;border-top:1px solid var(--b);margin:18px 0}
   <section class="card" id="profileCard" style="display:none">
     <h2>My Profile</h2>
     <p class="small" id="userEmail"></p>
-    <div id="badgeInfo" class="small" style="margin-top:4px;font-weight:700;color:#0284C7"></div>
+    <div id="badgeInfo" class="small" style="margin-top:6px;font-weight:700;color:#0284C7;display:flex;gap:8px;align-items:center;flex-wrap:wrap"></div>
+
+    <div class="offer-box">
+      <b><i class="fa-solid fa-gift"></i> Referral Offers: Gold (5 invites) &amp; Diamond (20 invites)</b>
+      <p class="small" style="margin-top:4px">Share your business link below. When new people create an account with your link or code, you earn <b>Gold</b> at 5 accounts and <b>Diamond</b> at 20 accounts.</p>
+      <div class="prog"><div id="refProgBar"></div></div>
+      <div class="small" id="refStats">Referrals: 0 / 20</div>
+      <div class="ref-row">
+        <input id="myShareUrl" readonly value="Loading link...">
+        <button type="button" id="copyShareBtn"><i class="fa-solid fa-copy"></i> Copy Link</button>
+      </div>
+    </div>
+
+    <div id="tierGuideAccount"></div>
 
     <label>Business Logo / Profile Photo</label>
     <input id="logoFile" type="file" accept="image/*">
@@ -106,6 +128,8 @@ hr{border:0;border-top:1px solid var(--b);margin:18px 0}
     <input id="pBusiness" placeholder="Leave empty if selling as a person">
     <label>About Me / My Business</label>
     <textarea id="pBio" placeholder="Explain what you sell, opening hours, why buyers can trust you..."></textarea>
+    <label>YouTube Business Link (optional)</label>
+    <input id="pYoutube" type="url" placeholder="https://www.youtube.com/watch?v=... or channel link">
     <label>District</label>
     <input id="pDistrict" placeholder="Example: Wakiso">
     <label>Town / Area</label>
@@ -127,6 +151,10 @@ hr{border:0;border-top:1px solid var(--b);margin:18px 0}
     <h2>My Ads</h2>
     <div id="myAds"><p class="small">Loading...</p></div>
   </section>
+
+  <p class="small" style="text-align:center;margin-top:8px">
+    Having an issue? Contact developer: <a href="mailto:possyshad@gmail.com" style="color:#0066C0;font-weight:700">possyshad@gmail.com</a>
+  </p>
 </div>
 
 <div class="powered">Powered by <span>Fosnalic Techs</span></div>
@@ -148,6 +176,14 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
 const fmt = n => n == null ? "Contact for price" : "UGX " + Number(n).toLocaleString();
 
 let mode = "login", user = null, logoUrl = "", pendingEmail = "";
+
+const urlRef = new URLSearchParams(location.search).get("ref");
+if (urlRef) {
+  localStorage.setItem("fosnalic_ref", urlRef.trim());
+  $("refCodeInput").value = urlRef.trim();
+} else if (localStorage.getItem("fosnalic_ref")) {
+  $("refCodeInput").value = localStorage.getItem("fosnalic_ref");
+}
 
 function show(text, type="err"){
   $("msg").textContent = text;
@@ -188,6 +224,7 @@ $("authBtn").onclick = async () => {
     if (mode === "signup") {
       const name = $("fullName").value.trim();
       const phone = $("phone").value.trim();
+      const refCode = $("refCodeInput").value.trim() || localStorage.getItem("fosnalic_ref") || "";
       if (!name) throw new Error("Enter your full name.");
       if (!phone) throw new Error("Enter your phone number.");
       const { data, error } = await client.auth.signUp({
@@ -198,7 +235,8 @@ $("authBtn").onclick = async () => {
             full_name: name,
             business_name: $("businessName").value.trim(),
             phone,
-            whatsapp: $("whatsapp").value.trim() || phone
+            whatsapp: $("whatsapp").value.trim() || phone,
+            referred_code: refCode || null
           }
         }
       });
@@ -241,9 +279,7 @@ $("verifyOtpBtn").onclick = async () => {
   $("verifyOtpBtn").textContent = "Verifying...";
   try {
     let res = await client.auth.verifyOtp({ email: targetEmail, token, type: "signup" });
-    if (res.error) {
-      res = await client.auth.verifyOtp({ email: targetEmail, token, type: "email" });
-    }
+    if (res.error) res = await client.auth.verifyOtp({ email: targetEmail, token, type: "email" });
     if (res.error) throw res.error;
     $("verifyCard").style.display = "none";
     if (res.data?.session) {
@@ -282,41 +318,76 @@ $("resendBtn").onclick = async () => {
   }
 };
 
-async function init(){
-  const { data } = await client.auth.getSession();
-  user = data.session?.user || null;
-  $("authCard").style.display = user ? "none" : "block";
-  if (user) $("verifyCard").style.display = "none";
-  $("profileCard").style.display = user ? "block" : "none";
-  $("adsCard").style.display = user ? "block" : "none";
-  if (!user) return;
-
-  $("userEmail").textContent = user.email;
-  $("viewPublicBtn").href = `seller.html?id=${encodeURIComponent(user.id)}`;
-  const { data: profile, error } = await client.from("profiles")
-    .select("full_name,business_name,bio,district,city,phone,whatsapp,logo_url,badge_tier,badge_expires_at,role")
-    .eq("id", user.id).maybeSingle();
-  if (error) return show(error.message);
-
-  if (profile?.badge_tier && profile.badge_tier !== "none"){
-    const exp = profile.badge_expires_at ? ` (expires ${new Date(profile.badge_expires_at).toLocaleDateString()})` : "";
-    $("badgeInfo").textContent = `Seller Badge: ${profile.badge_tier.toUpperCase()}${exp}`;
-  } else if (profile?.role === "admin"){
-    $("badgeInfo").textContent = "Role: ADMIN (No posting/edit limits)";
-  } else {
-    $("badgeInfo").textContent = "";
+$("copyShareBtn").onclick = async () => {
+  const v = $("myShareUrl").value;
+  if (!v || v.startsWith("Loading")) return;
+  try {
+    await navigator.clipboard.writeText(v);
+    show("✅ Business share link copied!", "ok");
+  } catch (_) {
+    $("myShareUrl").select();
+    document.execCommand("copy");
+    show("✅ Business share link copied!", "ok");
   }
+};
 
-  $("pName").value = profile?.full_name || user.user_metadata?.full_name || "";
-  $("pBusiness").value = profile?.business_name || user.user_metadata?.business_name || "";
-  $("pBio").value = profile?.bio || "";
-  $("pDistrict").value = profile?.district || "";
-  $("pCity").value = profile?.city || "";
-  $("pPhone").value = profile?.phone || user.user_metadata?.phone || "";
-  $("pWhatsapp").value = profile?.whatsapp || user.user_metadata?.whatsapp || "";
-  logoUrl = profile?.logo_url || "";
-  if (logoUrl){ $("logoPreview").src = logoUrl; $("logoPreview").style.display = "block"; }
-  loadMyAds();
+async function init(){
+  try {
+    const { data } = await client.auth.getSession();
+    user = data.session?.user || null;
+    $("authCard").style.display = user ? "none" : "block";
+    if (user) $("verifyCard").style.display = "none";
+    $("profileCard").style.display = user ? "block" : "none";
+    $("adsCard").style.display = user ? "block" : "none";
+    if (!user) return;
+
+    $("userEmail").textContent = user.email;
+    $("viewPublicBtn").href = `seller.html?id=${encodeURIComponent(user.id)}`;
+    if (window.Fosnalic) {
+      $("tierGuideAccount").innerHTML = window.Fosnalic.tierGuideHtml();
+    }
+
+    const { data: profile, error } = await client.from("profiles")
+      .select("full_name,business_name,bio,youtube_url,district,city,phone,whatsapp,logo_url,badge_tier,badge_expires_at,trust_badge,referral_code,referral_count,role")
+      .eq("id", user.id).maybeSingle();
+    if (error) return show(error.message);
+
+    const { data: refSummary } = await client.rpc("my_referral_summary");
+    const refRow = Array.isArray(refSummary) ? refSummary[0] : refSummary;
+    const refCode = refRow?.referral_code || profile?.referral_code || "";
+    const refCount = refRow?.referral_count ?? profile?.referral_count ?? 0;
+
+    const shareUrl = `${location.origin}/seller.html?id=${encodeURIComponent(user.id)}${refCode ? `&ref=${encodeURIComponent(refCode)}` : ""}`;
+    $("myShareUrl").value = shareUrl;
+    $("refStats").textContent = `Referrals: ${refCount} / 20 • Code: ${refCode || "Generating..."} (${Math.max(0, 5 - refCount)} to Gold, ${Math.max(0, 20 - refCount)} to Diamond)`;
+    $("refProgBar").style.width = `${Math.min(100, (refCount / 20) * 100)}%`;
+
+    let badgeHtml = "";
+    if (profile?.badge_tier && profile.badge_tier !== "none"){
+      const exp = profile.badge_expires_at ? ` (expires ${new Date(profile.badge_expires_at).toLocaleDateString()})` : "";
+      badgeHtml += `<span>Seller Tier: ${esc(profile.badge_tier.toUpperCase())}${esc(exp)}</span>`;
+    } else if (profile?.role === "admin"){
+      badgeHtml += `<span>Role: ADMIN (No posting/edit limits)</span>`;
+    }
+    if (window.Fosnalic && profile?.trust_badge && profile.trust_badge !== "none") {
+      badgeHtml += window.Fosnalic.trustBadgeHtml(profile.trust_badge);
+    }
+    $("badgeInfo").innerHTML = badgeHtml;
+
+    $("pName").value = profile?.full_name || user.user_metadata?.full_name || "";
+    $("pBusiness").value = profile?.business_name || user.user_metadata?.business_name || "";
+    $("pBio").value = profile?.bio || "";
+    $("pYoutube").value = profile?.youtube_url || "";
+    $("pDistrict").value = profile?.district || "";
+    $("pCity").value = profile?.city || "";
+    $("pPhone").value = profile?.phone || user.user_metadata?.phone || "";
+    $("pWhatsapp").value = profile?.whatsapp || user.user_metadata?.whatsapp || "";
+    logoUrl = profile?.logo_url || "";
+    if (logoUrl){ $("logoPreview").src = logoUrl; $("logoPreview").style.display = "block"; }
+    loadMyAds();
+  } catch (e) {
+    show("Connection interrupted. Please check your internet and try again.");
+  }
 }
 
 $("logoFile").onchange = () => {
@@ -343,6 +414,7 @@ $("saveProfileBtn").onclick = async () => {
       full_name: $("pName").value.trim(),
       business_name: $("pBusiness").value.trim() || null,
       bio: $("pBio").value.trim() || null,
+      youtube_url: $("pYoutube").value.trim() || null,
       district: $("pDistrict").value.trim() || null,
       city: $("pCity").value.trim() || null,
       phone: $("pPhone").value.trim(),
@@ -358,43 +430,51 @@ $("saveProfileBtn").onclick = async () => {
 $("logoutBtn").onclick = async () => { await client.auth.signOut(); location.reload(); };
 
 async function loadMyAds(){
-  const { data, error } = await client.from("listings")
-    .select("id,title,price,contact_for_price,status,expires_at,created_at,edit_count,rejection_reason")
-    .eq("seller_id", user.id).order("created_at", { ascending:false });
-  if (error) return show(error.message);
+  try {
+    const { data, error } = await client.from("listings")
+      .select("id,title,price,contact_for_price,status,expires_at,created_at,edit_count,rejection_reason")
+      .eq("seller_id", user.id).order("created_at", { ascending:false });
+    if (error) return show(error.message);
 
-  $("myAds").innerHTML = data.length ? data.map(a => `
-    <div class="ad">
-      <span class="status">${esc(a.status.toUpperCase())}</span>
-      <div class="price">${a.contact_for_price ? "Contact for price" : fmt(a.price)}</div>
-      <b>${esc(a.title)}</b>
-      <div class="small">Expires: ${new Date(a.expires_at).toLocaleDateString()} • Edits left: ${Math.max(0, 3 - (a.edit_count || 0))}/3</div>
-      ${a.status === "rejected" && a.rejection_reason ? `
-        <div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:9px;margin-top:8px">
-          <b>Rejected:</b> ${esc(a.rejection_reason)}<br>Tap Edit Ad, fix this, then save.
-        </div>` : ""}
-      <div class="ad-actions">
-        <a class="btn orange" href="edit.html?id=${a.id}">Edit Ad</a>
-        <button type="button" class="btn blue" data-sold="${a.id}">Mark Sold</button>
-        <button type="button" class="btn red" data-del="${a.id}">Delete</button>
-      </div>
-    </div>`).join("") : `<p class="small">No ads yet. Tap Post New Ad.</p>`;
+    $("myAds").innerHTML = data.length ? data.map(a => `
+      <div class="ad">
+        <span class="status">${esc(a.status.toUpperCase())}</span>
+        <div class="price">${a.contact_for_price ? "Contact for price" : fmt(a.price)}</div>
+        <b>${esc(a.title)}</b>
+        <div class="small">Expires: ${new Date(a.expires_at).toLocaleDateString()} • Edits left: ${Math.max(0, 3 - (a.edit_count || 0))}/3</div>
+        ${a.status === "rejected" && a.rejection_reason ? `
+          <div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:9px;margin-top:8px">
+            <b>Rejected:</b> ${esc(a.rejection_reason)}<br>Tap Edit Ad, fix this, then save.
+          </div>` : ""}
+        <div class="ad-actions">
+          <a class="btn orange" href="edit.html?id=${a.id}">Edit Ad</a>
+          <button type="button" class="btn blue" data-sold="${a.id}">Mark Sold</button>
+          <button type="button" class="btn red" data-del="${a.id}">Delete</button>
+        </div>
+      </div>`).join("") : `<p class="small">No ads yet. Tap Post New Ad.</p>`;
 
-  $("myAds").querySelectorAll("[data-sold]").forEach(btn =>
-    btn.onclick = async () => {
-      const { error } = await client.from("listings").update({ status:"sold" }).eq("id", btn.dataset.sold);
-      if (error) return show(error.message);
-      show("Marked as sold.", "ok"); loadMyAds();
-    });
-  $("myAds").querySelectorAll("[data-del]").forEach(btn =>
-    btn.onclick = async () => {
-      if (!confirm("Delete this ad permanently?")) return;
-      const { error } = await client.from("listings").delete().eq("id", btn.dataset.del);
-      if (error) return show(error.message);
-      show("Ad deleted.", "ok"); loadMyAds();
-    });
+    $("myAds").querySelectorAll("[data-sold]").forEach(btn =>
+      btn.onclick = async () => {
+        const { error } = await client.from("listings").update({ status:"sold" }).eq("id", btn.dataset.sold);
+        if (error) return show(error.message);
+        show("Marked as sold.", "ok"); loadMyAds();
+      });
+    $("myAds").querySelectorAll("[data-del]").forEach(btn =>
+      btn.onclick = async () => {
+        if (!confirm("Delete this ad permanently?")) return;
+        const { error } = await client.from("listings").delete().eq("id", btn.dataset.del);
+        if (error) return show(error.message);
+        show("Ad deleted.", "ok"); loadMyAds();
+      });
+  } catch (_) {}
 }
+
+window.addEventListener("fosnalic:reconnected", init);
 init();
+if (window.Fosnalic) {
+  window.Fosnalic.mountDevReporter(() => client);
+  window.Fosnalic.trackVisit(client);
+}
 </script>
 </body>
 </html>
