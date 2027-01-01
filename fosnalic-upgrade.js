@@ -158,7 +158,7 @@
       } catch (_) {}
 
       const mailto = `mailto:${DEV_EMAIL}?subject=${encodeURIComponent("Fosnalic Market Issue Report")}&body=${encodeURIComponent(
-        `Page: ${location.href}\nEmail: ${repEmail || "N/A"}\n\n${msg}`
+        `Page: ${location.href}\nEmail: ${repEmail \vert{}\vert{} "N/A"}\n\n${msg}`
       )}`;
 
       statusEl.style.color = "#166534";
@@ -220,20 +220,35 @@
       </div>`).join("")}</div>`;
   }
 
+  function readCachedAd(key) {
+    for (const store of [sessionStorage, localStorage]) {
+      try {
+        const raw = store.getItem(key);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function writeCachedAd(key, ad) {
+    for (const store of [sessionStorage, localStorage]) {
+      try {
+        if (ad) store.setItem(key, JSON.stringify(ad));
+        else store.removeItem(key);
+      } catch (_) {}
+    }
+  }
+
   async function renderSectionAd(client, sectionKey, containerId) {
     const el = document.getElementById(containerId);
-    if (!el || !client || !navigator.onLine) return;
-    try {
-      const { data } = await client
-        .from("section_ads")
-        .select("title,body,image_url,target_url")
-        .eq("section_key", sectionKey)
-        .eq("is_active", true)
-        .order("created_at", { ascending: false })
-        .limit(1);
-      const ad = data && data[0];
+    if (!el) return;
+
+    const cacheKey = `fosnalic_sec_ad_${sectionKey}`;
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    const paint = (ad) => {
       if (!ad) return;
-      const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
       el.innerHTML = `
         <div class="sec-ad-banner">
           ${ad.image_url ? `<img src="${esc(ad.image_url)}" alt="${esc(ad.title)}">` : ""}
@@ -244,7 +259,40 @@
           </div>
           ${ad.target_url ? `<a href="${esc(ad.target_url)}" target="_blank" rel="noopener" style="background:#FF9900;color:#111;padding:8px 12px;border-radius:8px;font-weight:800;font-size:.8rem;text-decoration:none">Open →</a>` : ""}
         </div>`;
-    } catch (_) {}
+    };
+
+    const cached = readCachedAd(cacheKey);
+    if (cached) paint(cached);
+
+    if (!client || !navigator.onLine) return;
+
+    try {
+      const queryPromise = client
+        .from("section_ads")
+        .select("title,body,image_url,target_url")
+        .eq("section_key", sectionKey)
+        .eq("is_active", true)
+        .order("created_at", { ascending: false })
+        .limit(1);
+
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("section_ads timeout")), 6000)
+      );
+
+      const { data, error } = await Promise.race([queryPromise, timeoutPromise]);
+      if (error) throw error;
+
+      const ad = data && data[0];
+      if (!ad) {
+        writeCachedAd(cacheKey, null);
+        el.innerHTML = "";
+        return;
+      }
+      writeCachedAd(cacheKey, ad);
+      paint(ad);
+    } catch (_) {
+      // Keep cached ad if available; never throw unhandled fetch errors
+    }
   }
 
   window.Fosnalic = {
