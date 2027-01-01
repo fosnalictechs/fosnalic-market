@@ -6,6 +6,7 @@
 <title>Seller Profile | Fosnalic Market</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="fosnalic-upgrade.js"></script>
 <style>
 :root{--p:#131921;--p2:#232F3E;--s:#FF9900;--g:#00A651;--bg:#EAEDED;--t:#0F1111;--m:#565959;--b:#D5D9D9}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
@@ -16,7 +17,7 @@ header{background:var(--p);color:#fff;position:sticky;top:0;z-index:50;padding:1
 .logo{font-weight:900;font-size:1.2rem}.logo span{color:var(--s)}
 .back{background:var(--p2);color:#fff;padding:7px 12px;border-radius:8px;font-size:.82rem;font-weight:700}
 .wrap{max-width:1180px;margin:auto;padding:16px}
-.profile-card{background:#fff;border:1px solid var(--b);border-radius:14px;padding:22px;margin-bottom:18px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.profile-card{background:#fff;border:1px solid var(--b);border-radius:14px;padding:22px;margin-bottom:14px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid var(--s);background:#F3F4F6;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900;color:var(--p);flex-shrink:0}
 .pinfo{flex:1;min-width:220px}
 .pinfo h1{font-size:1.45rem;margin-bottom:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -31,8 +32,18 @@ header{background:var(--p);color:#fff;position:sticky;top:0;z-index:50;padding:1
 .btn{padding:10px 16px;border-radius:9px;font-weight:800;font-size:.88rem;display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer}
 .btn.wa{background:#25D366;color:#fff}
 .btn.call{background:var(--p2);color:#fff}
+.btn.yt{background:#DC2626;color:#fff}
+.btn.share{background:#2563EB;color:#fff}
 .btn.home{background:#EEF2F7;color:var(--t)}
-.sec-title{font-size:1.2rem;margin:8px 0 12px}
+.yt-wrap{background:#fff;border:1px solid var(--b);border-radius:12px;padding:12px;margin:14px 0}
+.yt-wrap iframe{width:100%;max-width:560px;height:280px;border:0;border-radius:10px;display:block;margin-top:8px}
+.tier-band{border-radius:14px;padding:14px;margin:16px 0}
+.tier-band.diamond{background:linear-gradient(135deg,#E0F2FE,#F0F9FF);border:2px solid #0284C7}
+.tier-band.gold{background:linear-gradient(135deg,#FEF3C7,#FFFBEB);border:2px solid #D97706}
+.tier-band.star{background:linear-gradient(135deg,#DCFCE7,#F0FDF4);border:2px solid #16A34A}
+.tier-band h3{margin-bottom:4px;font-size:1.1rem}
+.tier-band .tier-sub{font-size:.82rem;color:#334155;margin-bottom:10px}
+.sec-title{font-size:1.2rem;margin:12px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px}
 .card{background:#fff;border:1px solid var(--b);border-radius:12px;overflow:hidden;position:relative;display:block;transition:transform .12s,box-shadow .12s}
 .card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
@@ -48,7 +59,7 @@ header{background:var(--p);color:#fff;position:sticky;top:0;z-index:50;padding:1
 .bottom-nav a{flex:1;text-align:center;padding:8px 2px;color:#475569;text-decoration:none;font-size:.7rem;font-weight:700}
 .bottom-nav i{display:block;font-size:1.15rem;margin-bottom:2px}
 .bottom-nav a.sell{color:var(--g)}
-@media(max-width:600px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card img{height:120px}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card img{height:120px}.yt-wrap iframe{height:210px}}
 </style>
 </head>
 <body>
@@ -60,9 +71,18 @@ header{background:var(--p);color:#fff;position:sticky;top:0;z-index:50;padding:1
 </header>
 
 <div class="wrap">
+  <div id="adTopBanner"></div>
   <div id="profileBox" class="empty">Loading seller profile...</div>
-  <h2 class="sec-title" id="adsHeading">Active Ads</h2>
+  <div id="youtubeBox"></div>
+  <div id="tierGuide"></div>
+  <div id="tierSections"></div>
+  <div id="adMidStore"></div>
+  <h2 class="sec-title" id="adsHeading">Standard Listings</h2>
   <div class="grid" id="grid"></div>
+  <div id="adBottomPromo"></div>
+  <p class="small" style="text-align:center;margin-top:20px">
+    Report an issue: <a href="mailto:possyshad@gmail.com" style="color:#0066C0;font-weight:700">possyshad@gmail.com</a>
+  </p>
 </div>
 
 <div class="powered">Powered by <span>Fosnalic Techs</span></div>
@@ -82,7 +102,10 @@ const FALLBACK = "https://images.unsplash.com/photo-1441986300917-64674bd600d8?a
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = (n, contact) => (contact || n == null) ? "Contact for price" : "UGX " + Number(n).toLocaleString();
-const sellerId = new URLSearchParams(location.search).get("id");
+
+const params = new URLSearchParams(location.search);
+let sellerId = params.get("id");
+const lookupQuery = params.get("u") || params.get("ref");
 
 function activeBadge(row){
   const tier = (row.badge_tier || "none").toLowerCase();
@@ -91,56 +114,14 @@ function activeBadge(row){
   return tier;
 }
 
-async function init(){
-  if (!sellerId){
-    document.getElementById("profileBox").textContent = "No seller selected.";
-    return;
-  }
+function renderStars(avg, count){
+  const r = Number(avg || 0);
+  if (!count) return `<span class="small">No ratings yet</span>`;
+  return `<span style="color:#D97706;font-weight:800"><i class="fa-solid fa-star"></i> ${r.toFixed(1)} (${count})</span>`;
+}
 
-  const { data: prof } = await client.from("profiles")
-    .select("id,full_name,business_name,bio,district,city,logo_url,phone,whatsapp,role,badge_tier,badge_expires_at")
-    .eq("id", sellerId).maybeSingle();
-
-  const { data: ads } = await client.from("listings")
-    .select("id,title,price,contact_for_price,district,city,badge_tier,badge_expires_at,created_at,categories(name),listing_images(storage_path,sort_order)")
-    .eq("seller_id", sellerId)
-    .eq("status", "approved")
-    .gt("expires_at", new Date().toISOString())
-    .order("created_at", { ascending:false });
-
-  const name = prof?.business_name || prof?.full_name || "Fosnalic Seller";
-  const initial = esc(name.trim().charAt(0).toUpperCase() || "S");
-  const badge = prof ? activeBadge(prof) : "";
-  const clean = n => String(n || "").replace(/\D/g, "").replace(/^0/, "256");
-
-  document.getElementById("profileBox").outerHTML = `
-    <section class="profile-card">
-      ${prof?.logo_url
-        ? `<img class="avatar" src="${esc(prof.logo_url)}" alt="${esc(name)}">`
-        : `<div class="avatar">${initial}</div>`}
-      <div class="pinfo">
-        <h1>
-          ${esc(name)}
-          ${prof?.role === "admin" ? `<span class="pill admin">ADMIN</span>` : ""}
-          ${badge ? `<span class="pill ${esc(badge)}">${esc(badge)}</span>` : ""}
-        </h1>
-        <div class="meta">
-          ${prof?.full_name && prof?.business_name ? `Owner: ${esc(prof.full_name)} • ` : ""}
-          <i class="fa-solid fa-location-dot"></i> ${esc(prof?.city || "—")}, ${esc(prof?.district || "Uganda")}
-        </div>
-        ${prof?.bio ? `<p class="bio">${esc(prof.bio)}</p>` : ""}
-        <div class="actions">
-          ${prof?.whatsapp || prof?.phone ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${clean(prof.whatsapp || prof.phone)}?text=${encodeURIComponent('Hello, I saw your store on Fosnalic Market.')}"><i class="fab fa-whatsapp"></i> WhatsApp</a>` : ""}
-          ${prof?.phone ? `<a class="btn call" href="tel:${esc(prof.phone)}"><i class="fa-solid fa-phone"></i> Call Seller</a>` : ""}
-          <a class="btn home" href="index.html">All Listings</a>
-        </div>
-      </div>
-    </section>
-  `;
-
-  const list = ads || [];
-  document.getElementById("adsHeading").textContent = `Active Ads (${list.length})`;
-  document.getElementById("grid").innerHTML = list.length ? list.map(a => {
+function renderCards(items){
+  return items.map(a => {
     const imgs = (a.listing_images || []).sort((x,y)=>x.sort_order-y.sort_order);
     const imgUrl = imgs.length
       ? client.storage.from("listing-images").getPublicUrl(imgs[0].storage_path).data.publicUrl
@@ -152,13 +133,134 @@ async function init(){
         ${b ? `<span class="pill ${esc(b)}" style="margin-bottom:4px">${esc(b)}</span>` : ""}
         <div class="price">${fmt(a.price, a.contact_for_price)}</div>
         <div class="title">${esc(a.title)}</div>
-        <div class="small"><i class="fa-solid fa-location-dot"></i> ${esc(a.city || a.district || "")}</div>
+        <div class="small">${a.rating_count ? `⭐ ${Number(a.avg_rating||0).toFixed(1)} • ` : ""}<i class="fa-solid fa-location-dot"></i> ${esc(a.city || a.district || "")}</div>
       </div>
     </a>`;
-  }).join("") : `<div class="empty">This seller has no active ads right now.</div>`;
+  }).join("");
 }
 
+async function init(){
+  try {
+    if (!sellerId && lookupQuery) {
+      const { data: found } = await client.rpc("find_seller_by_query", { p_query: lookupQuery });
+      if (found && found[0]) sellerId = found[0].id;
+    }
+    if (!sellerId){
+      document.getElementById("profileBox").textContent = "No seller selected.";
+      return;
+    }
+
+    const { data: prof } = await client.from("profiles")
+      .select("id,full_name,business_name,bio,youtube_url,district,city,logo_url,phone,whatsapp,role,badge_tier,badge_expires_at,trust_badge,rating_avg,rating_count,referral_code")
+      .eq("id", sellerId).maybeSingle();
+
+    const { data: ads } = await client.from("listings")
+      .select("id,title,price,contact_for_price,district,city,badge_tier,badge_expires_at,avg_rating,rating_count,created_at,categories(name),listing_images(storage_path,sort_order)")
+      .eq("seller_id", sellerId)
+      .eq("status", "approved")
+      .gt("expires_at", new Date().toISOString())
+      .order("created_at", { ascending:false });
+
+    const name = prof?.business_name || prof?.full_name || "Fosnalic Seller";
+    const initial = esc(name.trim().charAt(0).toUpperCase() || "S");
+    const badge = prof ? activeBadge(prof) : "";
+    const clean = n => String(n || "").replace(/\D/g, "").replace(/^0/, "256");
+    const shareUrl = `${location.origin}/seller.html?id=${encodeURIComponent(sellerId)}${prof?.referral_code ? `&ref=${encodeURIComponent(prof.referral_code)}` : ""}`;
+
+    document.getElementById("profileBox").outerHTML = `
+      <section class="profile-card">
+        ${prof?.logo_url
+          ? `<img class="avatar" src="${esc(prof.logo_url)}" alt="${esc(name)}">`
+          : `<div class="avatar">${initial}</div>`}
+        <div class="pinfo">
+          <h1>
+            ${esc(name)}
+            ${prof?.role === "admin" ? `<span class="pill admin">ADMIN</span>` : ""}
+            ${badge ? `<span class="pill ${esc(badge)}">${esc(badge)}</span>` : ""}
+            ${window.Fosnalic && prof?.trust_badge ? window.Fosnalic.trustBadgeHtml(prof.trust_badge) : ""}
+          </h1>
+          <div class="meta">
+            ${prof?.full_name && prof?.business_name ? `Owner: ${esc(prof.full_name)} • ` : ""}
+            <i class="fa-solid fa-location-dot"></i> ${esc(prof?.city || "—")}, ${esc(prof?.district || "Uganda")}
+            • ${renderStars(prof?.rating_avg, prof?.rating_count)}
+          </div>
+          ${prof?.bio ? `<p class="bio">${esc(prof.bio)}</p>` : ""}
+          <div class="actions">
+            ${prof?.whatsapp || prof?.phone ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${clean(prof.whatsapp || prof.phone)}?text=${encodeURIComponent('Hello, I saw your store on Fosnalic Market.')}"><i class="fab fa-whatsapp"></i> WhatsApp</a>` : ""}
+            ${prof?.phone ? `<a class="btn call" href="tel:${esc(prof.phone)}"><i class="fa-solid fa-phone"></i> Call Seller</a>` : ""}
+            ${prof?.youtube_url ? `<a class="btn yt" target="_blank" rel="noopener" href="${esc(prof.youtube_url)}"><i class="fab fa-youtube"></i> YouTube</a>` : ""}
+            <button type="button" class="btn share" id="shareBizBtn"><i class="fa-solid fa-share-nodes"></i> Share Business</button>
+            <a class="btn home" href="index.html">All Listings</a>
+          </div>
+        </div>
+      </section>
+    `;
+
+    document.getElementById("shareBizBtn").onclick = async () => {
+      if (navigator.share) {
+        try { await navigator.share({ title: name, text: `Visit ${name} on Fosnalic Market`, url: shareUrl }); return; } catch (_) {}
+      }
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        alert("Business link copied!");
+      } catch (_) {
+        prompt("Copy this business link:", shareUrl);
+      }
+    };
+
+    if (prof?.youtube_url && window.Fosnalic) {
+      const embed = window.Fosnalic.youtubeEmbedUrl(prof.youtube_url);
+      if (embed) {
+        document.getElementById("youtubeBox").innerHTML = `
+          <div class="yt-wrap">
+            <b><i class="fab fa-youtube" style="color:#DC2626"></i> Business Video</b>
+            <iframe src="${esc(embed)}" allowfullscreen loading="lazy"></iframe>
+          </div>`;
+      }
+    }
+
+    if (window.Fosnalic) {
+      document.getElementById("tierGuide").innerHTML = window.Fosnalic.tierGuideHtml();
+      window.Fosnalic.renderSectionAd(client, "top_banner", "adTopBanner");
+      window.Fosnalic.renderSectionAd(client, "mid_store", "adMidStore");
+      window.Fosnalic.renderSectionAd(client, "bottom_promo", "adBottomPromo");
+    }
+
+    const list = ads || [];
+    const buckets = { diamond: [], gold: [], star: [], none: [] };
+    list.forEach(a => buckets[activeBadge(a) || "none"].push(a));
+
+    const sectionsHtml = [
+      ["diamond", "Diamond Showcase", "#0284C7"],
+      ["gold", "Gold Spotlight", "#B45309"],
+      ["star", "Star Highlights", "#15803D"]
+    ].map(([k, title, col]) => {
+      if (!buckets[k].length) return "";
+      const info = window.Fosnalic?.TIER_INFO[k];
+      return `
+        <section class="tier-band ${k}">
+          <h3 style="color:${col}"><i class="fa-solid ${info?.icon || 'fa-star'}"></i> ${title} (${buckets[k].length})</h3>
+          <div class="tier-sub">${esc(info?.desc || "")}</div>
+          <div class="grid">${renderCards(buckets[k])}</div>
+        </section>`;
+    }).join("");
+
+    document.getElementById("tierSections").innerHTML = sectionsHtml;
+    document.getElementById("adsHeading").textContent = `Standard Listings (${buckets.none.length})`;
+    document.getElementById("grid").innerHTML = buckets.none.length
+      ? renderCards(buckets.none)
+      : `<div class="empty">${list.length ? "All active ads are featured in the privilege sections above." : "This seller has no active ads right now."}</div>`;
+  } catch (_) {
+    document.getElementById("profileBox").textContent = "Connection interrupted. Please retry when online.";
+  }
+}
+
+window.addEventListener("fosnalic:reconnected", init);
 init();
+if (window.Fosnalic) {
+  window.Fosnalic.mountDevReporter(() => client);
+  window.Fosnalic.trackVisit(client);
+}
 </script>
 </body>
 </html>
