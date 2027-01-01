@@ -49,7 +49,7 @@ label{font-weight:700;font-size:.84rem;display:block;margin-top:12px}
 </style>
 </head>
 <body>
-<header><a href="index.html">← FOSNALIC <span>MARKET ADMIN</span></a></header>
+<header><a href="index.html">&larr; FOSNALIC <span>MARKET ADMIN</span></a></header>
 
 <div class="wrap">
   <h1>Admin Dashboard</h1>
@@ -70,28 +70,40 @@ label{font-weight:700;font-size:.84rem;display:block;margin-top:12px}
 const SUPABASE_URL = "https://lqqbvzttjstchkjfajwj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_OD5wXFcYixFPoaQuRXcMoA_DIBcjRM7";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
-  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt = n => n == null ? "Contact for price" : "UGX " + Number(n).toLocaleString();
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => n == null ? "Contact for price" : "UGX " + Number(n).toLocaleString();
 
 let tab = "pending";
 
-function show(text, type="err"){
-  $("msg").textContent = text; $("msg").className = "msg " + type;
-  window.scrollTo({top:0, behavior:"smooth"});
+function show(text, type = "err") {
+  $("msg").textContent = text;
+  $("msg").className = "msg " + type;
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-async function init(){
+async function safeRpc(fnName, args) {
+  try {
+    const res = args !== undefined
+      ? await client.rpc(fnName, args)
+      : await client.rpc(fnName);
+    return { data: res.data, error: res.error };
+  } catch (e) {
+    return { data: null, error: e };
+  }
+}
+
+async function init() {
   try {
     const { data } = await client.auth.getSession();
     const user = data.session?.user;
-    if (!user){
+    if (!user) {
       $("content").innerHTML = `<div class="empty">Log in first.<br><br><a href="account.html" style="color:#0066C0;font-weight:900">Go to My Account</a></div>`;
       return;
     }
     const { data: profile } = await client.from("profiles").select("role,full_name").eq("id", user.id).maybeSingle();
-    if (!profile || profile.role !== "admin"){
+    if (!profile || profile.role !== "admin") {
       $("content").innerHTML = `<div class="empty">Access denied. Admin only.</div>`;
       return;
     }
@@ -103,31 +115,36 @@ async function init(){
 }
 
 const TABS = [
-  ["pending","Pending"],
-  ["approved","Approved"],
-  ["rejected","Rejected"],
-  ["sold","Sold"],
-  ["users","Users"],
-  ["reports","Ad Reports"],
-  ["dev_reports","Dev Reports"],
-  ["visits","Visits (IP/Email)"],
-  ["section_ads","Section Ads"],
-  ["emails","Batch Emails"]
+  ["pending", "Pending"],
+  ["approved", "Approved"],
+  ["rejected", "Rejected"],
+  ["sold", "Sold"],
+  ["users", "Users"],
+  ["reports", "Ad Reports"],
+  ["dev_reports", "Dev Reports"],
+  ["visits", "Visits (IP/Email)"],
+  ["section_ads", "Section Ads"],
+  ["emails", "Batch Emails"]
 ];
 
-function renderShell(){
+function renderShell() {
   $("content").innerHTML = `
     <div class="stats" id="stats"></div>
     <div class="tabs">
-      ${TABS.map(([k,label]) =>
-        `<button data-tab="${k}" class="${k===tab?'active':''}">${label}</button>`).join("")}
+      ${TABS.map(([k, label]) =>
+        `<button data-tab="${k}" class="${k === tab ? "active" : ""}">${label}</button>`).join("")}
     </div>
     <div id="list"><div class="empty">Loading...</div></div>`;
-  document.querySelectorAll("[data-tab]").forEach(btn =>
-    btn.onclick = () => { tab = btn.dataset.tab; renderShell(); loadTab(); });
+  document.querySelectorAll("[data-tab]").forEach((btn) => {
+    btn.onclick = () => {
+      tab = btn.dataset.tab;
+      renderShell();
+      loadTab();
+    };
+  });
 }
 
-function loadTab(){
+function loadTab() {
   if (tab === "users") loadUsers();
   else if (tab === "reports") loadReports();
   else if (tab === "dev_reports") loadDevReports();
@@ -137,61 +154,61 @@ function loadTab(){
   else loadAds();
 }
 
-async function loadStats(){
+async function loadStats() {
   try {
-    const statuses = ["pending","approved","rejected","sold"];
-    const counts = await Promise.all(statuses.map(async s => {
-      const { count } = await client.from("listings").select("id", { count:"exact", head:true }).eq("status", s);
+    const statuses = ["pending", "approved", "rejected", "sold"];
+    const counts = await Promise.all(statuses.map(async (s) => {
+      const { count } = await client.from("listings").select("id", { count: "exact", head: true }).eq("status", s);
       return [s, count || 0];
     }));
-    const { count: repCount } = await client.from("ad_reports").select("id", { count:"exact", head:true }).eq("status", "open");
-    $("stats").innerHTML = counts.map(([s,n]) => `<div class="stat"><b>${n}</b>${s}</div>`).join("") +
+    const { count: repCount } = await client.from("ad_reports").select("id", { count: "exact", head: true }).eq("status", "open");
+    $("stats").innerHTML = counts.map(([s, n]) => `<div class="stat"><b>${n}</b>${s}</div>`).join("") +
       `<div class="stat"><b>${repCount || 0}</b>open reports</div>`;
   } catch (_) {}
 }
 
-async function loadAds(){
+async function loadAds() {
   loadStats();
   const { data, error } = await client.from("listings")
     .select("id,title,description,price,contact_for_price,district,city,status,edit_count,rejection_reason,badge_tier,badge_expires_at,created_at,seller_id,categories(name),listing_images(storage_path,sort_order)")
-    .eq("status", tab).order("created_at", { ascending:false }).limit(100);
+    .eq("status", tab).order("created_at", { ascending: false }).limit(100);
   if (error) return show(error.message);
   const ads = data || [];
-  const sellerIds = [...new Set(ads.map(a => a.seller_id).filter(Boolean))];
+  const sellerIds = [...new Set(ads.map((a) => a.seller_id).filter(Boolean))];
   const sellersMap = {};
-  if (sellerIds.length){
+  if (sellerIds.length) {
     const { data: profs } = await client.from("profiles")
       .select("id,full_name,business_name,phone,whatsapp,district,city,role").in("id", sellerIds);
-    (profs || []).forEach(p => sellersMap[p.id] = p);
+    (profs || []).forEach((p) => { sellersMap[p.id] = p; });
   }
-  $("list").innerHTML = ads.length ? ads.map(a => {
+  $("list").innerHTML = ads.length ? ads.map((a) => {
     const s = sellersMap[a.seller_id] || {};
     const sellerLabel = s.business_name ? `${s.business_name} (${s.full_name || "No name"})` : (s.full_name || "Unknown seller");
-    const images = (a.listing_images || []).sort((x,y)=>x.sort_order-y.sort_order)
-      .map(im => client.storage.from("listing-images").getPublicUrl(im.storage_path).data.publicUrl);
+    const images = (a.listing_images || []).sort((x, y) => x.sort_order - y.sort_order)
+      .map((im) => client.storage.from("listing-images").getPublicUrl(im.storage_path).data.publicUrl);
     const tier = a.badge_tier || "none";
-    const exp = a.badge_expires_at ? new Date(a.badge_expires_at).toLocaleDateString() : "—";
+    const exp = a.badge_expires_at ? new Date(a.badge_expires_at).toLocaleDateString() : "-";
     return `
     <article class="ad">
       <div class="price">${a.contact_for_price ? "Contact for price" : fmt(a.price)}
-        ${tier !== "none" ? `<span class="pill">${esc(tier.toUpperCase())} • exp ${esc(exp)}</span>` : ""}
+        ${tier !== "none" ? `<span class="pill">${esc(tier.toUpperCase())} &bull; exp ${esc(exp)}</span>` : ""}
       </div>
       <h3>${esc(a.title)}</h3>
       <p class="meta">
         <b>Seller:</b> <a href="seller.html?id=${encodeURIComponent(a.seller_id)}" style="color:#0066C0;font-weight:700">${esc(sellerLabel)}</a> ${s.role === "admin" ? "<b>[ADMIN]</b>" : ""}<br>
-        <b>Phone / WA:</b> ${esc(s.phone || "—")} / ${esc(s.whatsapp || "—")}<br>
-        <b>Ad:</b> ${esc(a.categories?.name || "")} • ${esc(a.city || "")}, ${esc(a.district || "")} • Edits: ${a.edit_count || 0}/3
+        <b>Phone / WA:</b> ${esc(s.phone || "-")} / ${esc(s.whatsapp || "-")}<br>
+        <b>Ad:</b> ${esc(a.categories?.name || "")} &bull; ${esc(a.city || "")}, ${esc(a.district || "")} &bull; Edits: ${a.edit_count || 0}/3
       </p>
-      <div class="photos">${images.map(src => `<img src="${esc(src)}" alt="">`).join("")}</div>
+      <div class="photos">${images.map((src) => `<img src="${esc(src)}" alt="">`).join("")}</div>
       <p>${esc(a.description || "")}</p>
       ${a.rejection_reason ? `<div class="reason"><b>Rejection reason:</b> ${esc(a.rejection_reason)}</div>` : ""}
       <label>Seller Badge (Paid Boost)</label>
       <div class="badge-row">
         <select id="badge-tier-${a.id}">
-          <option value="none" ${tier==="none"?"selected":""}>No Badge</option>
-          <option value="star" ${tier==="star"?"selected":""}>Star</option>
-          <option value="gold" ${tier==="gold"?"selected":""}>Gold</option>
-          <option value="diamond" ${tier==="diamond"?"selected":""}>Diamond</option>
+          <option value="none" ${tier === "none" ? "selected" : ""}>No Badge</option>
+          <option value="star" ${tier === "star" ? "selected" : ""}>Star</option>
+          <option value="gold" ${tier === "gold" ? "selected" : ""}>Gold</option>
+          <option value="diamond" ${tier === "diamond" ? "selected" : ""}>Diamond</option>
         </select>
         <input id="badge-days-${a.id}" type="number" min="1" value="30" placeholder="Days">
         <button class="btn blue" data-badge="${a.id}" style="flex:0 0 120px">Save Badge</button>
@@ -199,8 +216,8 @@ async function loadAds(){
       <label>Rejection reason (required if rejecting)</label>
       <input class="reason-in" id="reason-${a.id}" value="${esc(a.rejection_reason || "")}">
       <div class="actions">
-        ${a.status !== "approved" ? `<button class="btn green" data-approve="${a.id}">✓ Approve</button>` : ""}
-        ${a.status !== "rejected" ? `<button class="btn red" data-reject="${a.id}">✕ Reject</button>` : ""}
+        ${a.status !== "approved" ? `<button class="btn green" data-approve="${a.id}">Approve</button>` : ""}
+        ${a.status !== "rejected" ? `<button class="btn red" data-reject="${a.id}">Reject</button>` : ""}
         <button class="btn orange" data-reset="${a.id}">Reset Edits</button>
         <button class="btn grey" data-del="${a.id}">Delete</button>
       </div>
@@ -209,94 +226,109 @@ async function loadAds(){
   bindActions();
 }
 
-async function loadUsers(){
+async function loadUsers() {
   loadStats();
   const { data: users, error } = await client.from("profiles")
     .select("id,full_name,business_name,phone,whatsapp,district,city,role,badge_tier,trust_badge,referral_count")
     .order("full_name");
   if (error) return show(error.message);
-  $("list").innerHTML = (users || []).length ? users.map(u => `
+  $("list").innerHTML = (users || []).length ? users.map((u) => `
     <article class="ad">
       <h3>
         <a href="seller.html?id=${encodeURIComponent(u.id)}" style="color:#0066C0">${esc(u.business_name || u.full_name || "Unnamed User")}</a>
         ${u.role === "admin" ? `<span class="pill" style="background:#DCFCE7;color:#166534">ADMIN</span>` : ""}
         ${window.Fosnalic ? window.Fosnalic.trustBadgeHtml(u.trust_badge) : ""}
       </h3>
-      <p class="meta"><b>Phone:</b> ${esc(u.phone || "—")} • <b>WA:</b> ${esc(u.whatsapp || "—")} • ${esc(u.city || "—")}, ${esc(u.district || "—")} • <b>Referrals:</b> ${u.referral_count || 0}</p>
+      <p class="meta"><b>Phone:</b> ${esc(u.phone || "-")} &bull; <b>WA:</b> ${esc(u.whatsapp || "-")} &bull; ${esc(u.city || "-")}, ${esc(u.district || "-")} &bull; <b>Referrals:</b> ${u.referral_count || 0}</p>
       <div class="badge-row">
         <select id="trust-${u.id}">
-          ${["none","verified","approved","trusted"].map(b =>
-            `<option value="${b}" ${(u.trust_badge||"none")===b?"selected":""}>${b==="none"?"No Trust Badge":b[0].toUpperCase()+b.slice(1)}</option>`
+          ${["none", "verified", "approved", "trusted"].map((b) =>
+            `<option value="${b}" ${(u.trust_badge || "none") === b ? "selected" : ""}>${b === "none" ? "No Trust Badge" : b[0].toUpperCase() + b.slice(1)}</option>`
           ).join("")}
         </select>
         <button class="btn blue" data-save-trust="${u.id}" style="flex:0 0 150px">Save Trust Badge</button>
       </div>
     </article>`).join("") : `<div class="empty">No users found.</div>`;
 
-  document.querySelectorAll("[data-save-trust]").forEach(btn =>
+  document.querySelectorAll("[data-save-trust]").forEach((btn) => {
     btn.onclick = async () => {
       const uid = btn.dataset.saveTrust;
       const badge = $("trust-" + uid).value;
       const { error } = await client.rpc("admin_set_trust_badge", { p_user_id: uid, p_trust_badge: badge });
       if (error) return show(error.message);
-      show("✅ Trust badge updated.", "ok"); loadUsers();
-    });
+      show("Trust badge updated.", "ok");
+      loadUsers();
+    };
+  });
 }
 
-async function loadReports(){
+async function loadReports() {
   loadStats();
   const { data: reports, error } = await client.from("ad_reports")
-    .select("id,listing_id,reporter_id,reason,notes,status,created_at,listings(title,status)").order("created_at", { ascending:false });
+    .select("id,listing_id,reporter_id,reason,notes,status,created_at,listings(title,status)").order("created_at", { ascending: false });
   if (error) return show(error.message);
-  $("list").innerHTML = (reports || []).length ? reports.map(r => `
+  $("list").innerHTML = (reports || []).length ? reports.map((r) => `
     <article class="ad">
-      <div class="price">${esc(r.reason.replace("_"," ").toUpperCase())} <span class="pill">${esc(r.status.toUpperCase())}</span></div>
+      <div class="price">${esc(r.reason.replace("_", " ").toUpperCase())} <span class="pill">${esc(r.status.toUpperCase())}</span></div>
       <h3>${esc(r.listings?.title || "Listing " + r.listing_id)}</h3>
-      <p class="meta"><b>Listing Status:</b> ${esc(r.listings?.status || "—")} • <b>Reported:</b> ${new Date(r.created_at).toLocaleString()}</p>
+      <p class="meta"><b>Listing Status:</b> ${esc(r.listings?.status || "-")} &bull; <b>Reported:</b> ${new Date(r.created_at).toLocaleString()}</p>
       <div class="actions">
         ${r.status !== "resolved" ? `<button class="btn green" data-resolve="${r.id}">Mark Resolved</button>` : ""}
         <button class="btn red" data-del-rep="${r.id}">Delete Report</button>
       </div>
     </article>`).join("") : `<div class="empty">No reports yet.</div>`;
-  document.querySelectorAll("[data-resolve]").forEach(btn =>
-    btn.onclick = async () => { await client.from("ad_reports").update({ status:"resolved" }).eq("id", btn.dataset.resolve); loadReports(); });
-  document.querySelectorAll("[data-del-rep]").forEach(btn =>
-    btn.onclick = async () => { await client.from("ad_reports").delete().eq("id", btn.dataset.delRep); loadReports(); });
+  document.querySelectorAll("[data-resolve]").forEach((btn) => {
+    btn.onclick = async () => {
+      await client.from("ad_reports").update({ status: "resolved" }).eq("id", btn.dataset.resolve);
+      loadReports();
+    };
+  });
+  document.querySelectorAll("[data-del-rep]").forEach((btn) => {
+    btn.onclick = async () => {
+      await client.from("ad_reports").delete().eq("id", btn.dataset.delRep);
+      loadReports();
+    };
+  });
 }
 
-async function loadDevReports(){
+async function loadDevReports() {
   loadStats();
-  const { data, error } = await client.rpc("admin_get_developer_reports");
-  if (error) return show(error.message);
-  $("list").innerHTML = (data || []).length ? data.map(r => `
+  const { data, error } = await safeRpc("admin_get_developer_reports");
+  if (error) return show(error.message || "Failed to load dev reports.");
+  $("list").innerHTML = (data || []).length ? data.map((r) => `
     <article class="ad">
-      <div class="price"><span class="pill">${esc((r.status||"open").toUpperCase())}</span> ${esc(r.reporter_email || "Anonymous")}</div>
-      <p class="meta"><b>Page:</b> ${esc(r.page_url || "—")} • <b>Date:</b> ${new Date(r.created_at).toLocaleString()}</p>
+      <div class="price"><span class="pill">${esc((r.status || "open").toUpperCase())}</span> ${esc(r.reporter_email || "Anonymous")}</div>
+      <p class="meta"><b>Page:</b> ${esc(r.page_url || "-")} &bull; <b>Date:</b> ${new Date(r.created_at).toLocaleString()}</p>
       <p style="margin-top:8px">${esc(r.message)}</p>
       <div class="actions">
         ${r.status !== "resolved" ? `<button class="btn green" data-dev-resolve="${r.id}">Mark Resolved</button>` : ""}
       </div>
     </article>`).join("") : `<div class="empty">No developer issue reports yet.</div>`;
-  document.querySelectorAll("[data-dev-resolve]").forEach(btn =>
+  document.querySelectorAll("[data-dev-resolve]").forEach((btn) => {
     btn.onclick = async () => {
       const { error } = await client.rpc("admin_resolve_dev_report", { p_report_id: btn.dataset.devResolve, p_status: "resolved" });
       if (error) return show(error.message);
-      show("✅ Report resolved.", "ok"); loadDevReports();
-    });
+      show("Report resolved.", "ok");
+      loadDevReports();
+    };
+  });
 }
 
-async function loadVisits(){
+async function loadVisits() {
   loadStats();
   const [statsRes, rowsRes] = await Promise.all([
-    client.rpc("admin_visit_stats").catch(e => ({ error: e })),
-    client.rpc("admin_get_visits", { p_limit: 150 }).catch(e => ({ error: e }))
+    safeRpc("admin_visit_stats"),
+    safeRpc("admin_get_visits", { p_limit: 150 })
   ]);
 
   const st = (!statsRes.error && statsRes.data)
     ? (Array.isArray(statsRes.data) ? statsRes.data[0] : statsRes.data)
     : null;
 
-  if (rowsRes.error) return show(rowsRes.error.message || "Failed to load visits.");
+  if (rowsRes.error) {
+    return show(rowsRes.error.message || "Failed to load visits.");
+  }
+
   const rows = rowsRes.data || [];
 
   const statsHtml = st ? `
@@ -314,9 +346,9 @@ async function loadVisits(){
         <thead><tr style="border-bottom:2px solid #D5D9D9;text-align:left">
           <th style="padding:8px">IP Address</th><th style="padding:8px">Email</th><th style="padding:8px">Page</th><th style="padding:8px">Time</th>
         </tr></thead>
-        <tbody>${rows.map(v => `
+        <tbody>${rows.map((v) => `
           <tr style="border-bottom:1px solid #EEE">
-            <td style="padding:8px;font-weight:700">${esc(v.ip_address || "—")}</td>
+            <td style="padding:8px;font-weight:700">${esc(v.ip_address || "-")}</td>
             <td style="padding:8px">${esc(v.user_email || "Guest")}</td>
             <td style="padding:8px">${esc(v.page_path || "/")}</td>
             <td style="padding:8px">${new Date(v.created_at).toLocaleString()}</td>
@@ -326,9 +358,9 @@ async function loadVisits(){
     </div>` : `<div class="empty">No visits logged yet.</div>`);
 }
 
-async function loadSectionAds(){
+async function loadSectionAds() {
   loadStats();
-  const { data, error } = await client.from("section_ads").select("*").order("created_at", { ascending:false });
+  const { data, error } = await client.from("section_ads").select("*").order("created_at", { ascending: false });
   if (error) return show(error.message);
   $("list").innerHTML = `
     <div class="ad">
@@ -344,11 +376,11 @@ async function loadSectionAds(){
       <label>Image URL (optional)</label><input id="saImg" class="form-in" placeholder="https://...">
       <label>Target Link (optional)</label><input id="saLink" class="form-in" placeholder="https://...">
       <button class="btn green" id="saCreateBtn" style="margin-top:12px">Publish Section Ad</button>
-    </div>` + ((data || []).length ? data.map(a => `
+    </div>` + ((data || []).length ? data.map((a) => `
     <article class="ad">
       <div class="price">${esc(a.section_key)} <span class="pill">${a.is_active ? "ACTIVE" : "PAUSED"}</span></div>
       <h3>${esc(a.title)}</h3>
-      <p class="meta">${esc(a.body || "")} ${a.target_url ? `• <a href="${esc(a.target_url)}" target="_blank">${esc(a.target_url)}</a>` : ""}</p>
+      <p class="meta">${esc(a.body || "")} ${a.target_url ? `&bull; <a href="${esc(a.target_url)}" target="_blank" rel="noopener">${esc(a.target_url)}</a>` : ""}</p>
       <div class="actions">
         <button class="btn orange" data-sa-toggle="${a.id}" data-active="${a.is_active}">${a.is_active ? "Pause" : "Activate"}</button>
         <button class="btn red" data-sa-del="${a.id}">Delete</button>
@@ -367,23 +399,26 @@ async function loadSectionAds(){
       is_active: true
     });
     if (error) return show(error.message);
-    show("✅ Section ad created.", "ok"); loadSectionAds();
+    show("Section ad created.", "ok");
+    loadSectionAds();
   };
-  document.querySelectorAll("[data-sa-toggle]").forEach(btn =>
+  document.querySelectorAll("[data-sa-toggle]").forEach((btn) => {
     btn.onclick = async () => {
       await client.from("section_ads").update({ is_active: btn.dataset.active !== "true" }).eq("id", btn.dataset.saToggle);
       loadSectionAds();
-    });
-  document.querySelectorAll("[data-sa-del]").forEach(btn =>
+    };
+  });
+  document.querySelectorAll("[data-sa-del]").forEach((btn) => {
     btn.onclick = async () => {
       await client.from("section_ads").delete().eq("id", btn.dataset.saDel);
       loadSectionAds();
-    });
+    };
+  });
 }
 
-async function loadEmails(){
+async function loadEmails() {
   loadStats();
-  const { data, error } = await client.from("email_campaigns").select("*").order("created_at", { ascending:false });
+  const { data, error } = await client.from("email_campaigns").select("*").order("created_at", { ascending: false });
   if (error) return show(error.message);
   $("list").innerHTML = `
     <div class="ad">
@@ -402,16 +437,17 @@ async function loadEmails(){
       <label>Subject *</label><input id="emSubject" class="form-in" placeholder="Announcement subject">
       <label>Message Body *</label><textarea id="emBody" class="form-in" placeholder="Write your message to users..."></textarea>
       <button class="btn blue" id="emQueueBtn" style="margin-top:12px">Queue Campaign</button>
-    </div>` + ((data || []).length ? data.map(c => `
+    </div>` + ((data || []).length ? data.map((c) => `
     <article class="ad">
-      <div class="price">${esc(c.audience.toUpperCase())} <span class="pill">${esc(c.status.toUpperCase())} • ${c.recipient_count || 0} recipients</span></div>
+      <div class="price">${esc(c.audience.toUpperCase())} <span class="pill">${esc(c.status.toUpperCase())} &bull; ${c.recipient_count || 0} recipients</span></div>
       <h3>${esc(c.subject)}</h3>
       <p class="meta">${new Date(c.created_at).toLocaleString()}</p>
       <p style="margin-top:6px">${esc(c.body)}</p>
     </article>`).join("") : `<div class="empty">No campaigns queued yet.</div>`);
 
   $("emQueueBtn").onclick = async () => {
-    const subject = $("emSubject").value.trim(), body = $("emBody").value.trim();
+    const subject = $("emSubject").value.trim();
+    const body = $("emBody").value.trim();
     if (!subject || !body) return show("Enter subject and message body.");
     const { error } = await client.rpc("admin_queue_email_campaign", {
       p_subject: subject,
@@ -419,49 +455,63 @@ async function loadEmails(){
       p_audience: $("emAudience").value
     });
     if (error) return show(error.message);
-    show("✅ Email campaign queued.", "ok"); loadEmails();
+    show("Email campaign queued.", "ok");
+    loadEmails();
   };
 }
 
-function bindActions(){
-  document.querySelectorAll("[data-approve]").forEach(btn =>
+function bindActions() {
+  document.querySelectorAll("[data-approve]").forEach((btn) => {
     btn.onclick = async () => {
       const { error } = await client.from("listings").update({
-        status:"approved", rejection_reason:null, expires_at:new Date(Date.now()+30*24*60*60*1000).toISOString()
+        status: "approved",
+        rejection_reason: null,
+        expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
       }).eq("id", btn.dataset.approve);
       if (error) return show(error.message);
-      show("✅ Ad approved for 30 days.", "ok"); loadAds();
-    });
-  document.querySelectorAll("[data-reject]").forEach(btn =>
+      show("Ad approved for 30 days.", "ok");
+      loadAds();
+    };
+  });
+  document.querySelectorAll("[data-reject]").forEach((btn) => {
     btn.onclick = async () => {
       const reason = $("reason-" + btn.dataset.reject).value.trim();
       if (reason.length < 5) return show("Write a rejection reason first.");
-      const { error } = await client.from("listings").update({ status:"rejected", rejection_reason:reason }).eq("id", btn.dataset.reject);
+      const { error } = await client.from("listings").update({ status: "rejected", rejection_reason: reason }).eq("id", btn.dataset.reject);
       if (error) return show(error.message);
-      show("Ad rejected.", "ok"); loadAds();
-    });
-  document.querySelectorAll("[data-badge]").forEach(btn =>
+      show("Ad rejected.", "ok");
+      loadAds();
+    };
+  });
+  document.querySelectorAll("[data-badge]").forEach((btn) => {
     btn.onclick = async () => {
-      const id = btn.dataset.badge, tier = $("badge-tier-" + id).value;
+      const id = btn.dataset.badge;
+      const tier = $("badge-tier-" + id).value;
       const days = Math.max(1, Number($("badge-days-" + id).value || 30));
-      const expiresAt = tier === "none" ? null : new Date(Date.now()+days*24*60*60*1000).toISOString();
-      const { error } = await client.from("listings").update({ badge_tier:tier, badge_expires_at:expiresAt }).eq("id", id);
+      const expiresAt = tier === "none" ? null : new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+      const { error } = await client.from("listings").update({ badge_tier: tier, badge_expires_at: expiresAt }).eq("id", id);
       if (error) return show(error.message);
-      show(tier === "none" ? "Badge removed." : `✅ ${tier.toUpperCase()} badge active for ${days} days.`, "ok"); loadAds();
-    });
-  document.querySelectorAll("[data-reset]").forEach(btn =>
+      show(tier === "none" ? "Badge removed." : `${tier.toUpperCase()} badge active for ${days} days.`, "ok");
+      loadAds();
+    };
+  });
+  document.querySelectorAll("[data-reset]").forEach((btn) => {
     btn.onclick = async () => {
-      const { error } = await client.from("listings").update({ edit_count:0 }).eq("id", btn.dataset.reset);
+      const { error } = await client.from("listings").update({ edit_count: 0 }).eq("id", btn.dataset.reset);
       if (error) return show(error.message);
-      show("✅ Edit limit reset.", "ok"); loadAds();
-    });
-  document.querySelectorAll("[data-del]").forEach(btn =>
+      show("Edit limit reset.", "ok");
+      loadAds();
+    };
+  });
+  document.querySelectorAll("[data-del]").forEach((btn) => {
     btn.onclick = async () => {
       if (!confirm("Delete this ad permanently?")) return;
       const { error } = await client.from("listings").delete().eq("id", btn.dataset.del);
       if (error) return show(error.message);
-      show("Ad deleted.", "ok"); loadAds();
-    });
+      show("Ad deleted.", "ok");
+      loadAds();
+    };
+  });
 }
 
 window.addEventListener("fosnalic:reconnected", init);
